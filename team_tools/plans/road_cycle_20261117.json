@@ -1,0 +1,22 @@
+{
+  "appearance_catalog": "road_environment_20261117.json",
+  "seed": 891713,
+  "gates": {"mean_pixel_limit": 13, "reference_mean_increase_px": 1, "reference_p95_increase_px": 2, "reference_extra_point_errors": 1, "reference_coverage_drop": 0.05},
+  "scenarios": ["straight_forward", "curve_forward", "recover_left", "recover_right", "curve_reverse", "lost"],
+  "profiles": [
+    {"name": "retry_backlit", "split": "train", "groups": 4, "lighting": "mixed_backlight", "floor": "concrete", "mat_tint": [0.91, 0.94, 0.99], "mat_roughness": 0.58},
+    {"name": "retry_wood", "split": "train", "groups": 4, "lighting": "cool_bright", "floor": "wood", "mat_tint": [0.94, 0.9, 0.85], "mat_roughness": 0.48},
+    {"name": "cycle_concrete", "split": "train", "groups": 4, "lighting": "neutral_led", "floor": "concrete", "random_cycle": true, "mat_tint": [1, 1, 1], "mat_roughness": 0.7},
+    {"name": "cycle_tile", "split": "train", "groups": 4, "lighting": "warm_shadow", "floor": "tile", "random_cycle": true, "mat_tint": [1, 1, 1], "mat_roughness": 0.7},
+    {"name": "cycle_wood_validation", "split": "val", "groups": 4, "lighting": "cool_bright", "floor": "wood", "random_cycle": true, "mat_tint": [1, 1, 1], "mat_roughness": 0.7},
+    {"name": "cycle_wood_test", "split": "test", "groups": 4, "lighting": "mixed_backlight", "floor": "wood", "random_cycle": true, "mat_tint": [1, 1, 1], "mat_roughness": 0.7},
+    {"name": "cycle_tile_test", "split": "test", "groups": 4, "lighting": "cool_bright", "floor": "tile", "random_cycle": true, "mat_tint": [1, 1, 1], "mat_roughness": 0.7}
+  ],
+  "evaluation": [
+    {"id": "reference", "test_group": "original", "profile": null, "scenario": "on_track", "seed": 20261210, "seconds": 60},
+    {"id": "backlit", "test_group": "backlit_concrete", "profile": "retry_backlit", "scenario": "reverse", "seed": 20261214, "seconds": 60},
+    {"id": "wood", "test_group": "cool_wood", "profile": "retry_wood", "scenario": "reverse", "seed": 20261214, "seconds": 60},
+    {"id": "random_wood", "test_group": "cycle_wood_test", "profile": "cycle_wood_test", "scenario": "on_track", "seed": 80261437, "seconds": 75},
+    {"id": "random_tile", "test_group": "cycle_tile_test", "profile": "cycle_tile_test", "scenario": "reverse", "seed": 80261454, "seconds": 75}
+  ]
+}

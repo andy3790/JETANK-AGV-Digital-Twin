@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JETANK 운영 콘솔</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="identity">
+        <div><h1>JETANK <span>운영 콘솔</span></h1><div id="source">로컬 브라우저</div></div>
+        <div class="badges"><strong id="connection">연결 확인 중</strong><span id="authority">운영권 없음</span></div>
+      </div>
+      <div class="safety">
+        <div><strong id="stop-state" aria-live="polite">정지 미확인</strong><span id="motion-state">AGV 상태 미확인</span></div>
+        <button id="stop" class="stop" data-op="STOP">STOP</button>
+        <button id="lock" class="lock" data-op="LOCK_STOP">LOCK STOP</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="panel vision" aria-labelledby="vision-title">
+      <div class="panel-head"><h2 id="vision-title">전방 영상</h2><span id="frame-status" class="badge">표시 미확인</span></div>
+      <div id="viewfinder"><canvas id="camera" width="224" height="224" aria-label="AGV 전방 영상"></canvas></div>
+      <dl class="readouts">
+        <div><dt>요청 PWM</dt><dd id="requested">—</dd></div>
+        <div><dt>적용 응답 PWM</dt><dd id="applied">—</dd></div>
+        <div><dt>차체 정지</dt><dd id="physical">미측정</dd></div>
+      </dl>
+      <p class="foot">마지막 AGV 상태 확인 <time id="confirmed">—</time></p>
+    </section>
+    <section class="panel controls" aria-labelledby="controls-title">
+      <div class="panel-head"><h2 id="controls-title">작업과 제어</h2><span id="mode" class="badge">모드 미확인</span></div>
+      <dl class="context">
+        <div><dt>현재 작업</dt><dd id="run">—</dd></div>
+        <div><dt>환경</dt><dd id="environment">—</dd></div>
+        <div><dt>지도 버전</dt><dd id="map">—</dd></div>
+      </dl>
+      <div class="row"><button id="claim" class="accent" data-op="CLAIM">운영권 받기</button><button id="release" data-op="RELEASE">운영권 반환</button></div>
+      <div class="row inputs">
+        <label>환경 ID <input id="environment-input" maxlength="64" placeholder="예: mat-local"></label>
+        <label>지도 버전 <input id="map-input" maxlength="64" placeholder="지도 없음"></label>
+      </div>
+      <div class="row"><button id="open" class="accent" data-op="OPEN_RUN">작업 열기</button><button id="end" data-op="END_RUN">작업 종료</button></div>
+      <hr>
+      <div class="row modes">
+        <button id="auto" data-op="SET_MODE" data-mode="AUTO">자동 선택</button>
+        <button id="manual" data-op="SET_MODE" data-mode="MANUAL">수동 선택</button>
+        <button id="start" class="accent" data-op="START_AUTO">자동 시작</button>
+      </div>
+      <div class="manual-head"><span id="manual-state">수동 대기</span><button id="neutral">중립 확인</button></div>
+      <div class="row direction">
+        <button data-direction="left" aria-label="왼쪽 전진">↖ 좌</button>
+        <button data-direction="forward" aria-label="직진">↑ 전진</button>
+        <button data-direction="right" aria-label="오른쪽 전진">↗ 우</button>
+      </div>
+      <div class="reset"><button id="reset" data-op="RESET">RESET</button><label id="unlock-label" hidden><input id="unlock" type="checkbox"> 잠금 해제 확인</label></div>
+      <div id="destination-controls" class="row inputs" hidden>
+        <label>목적지 ID <input id="destination-input" maxlength="64"></label>
+        <button id="destination" data-op="DESTINATION">목적지 요청</button>
+      </div>
+      <p id="notice" role="status"></p>
+      <div id="command-status" aria-live="polite">AGV 명령 응답 대기</div>
+    </section>
+    <section class="panel storage" aria-labelledby="storage-title">
+      <div class="panel-head"><h2 id="storage-title">로컬 기록</h2><span id="storage-state" class="badge">대조 중</span></div>
+      <div class="stores">
+        <article><h3>AGV</h3><dl id="agv-store"></dl></article>
+        <article><h3>RPi</h3><dl id="rpi-store"></dl></article>
+      </div>
+      <p id="storage-error"></p>
+    </section>
+  </main>
+</body>
+</html>

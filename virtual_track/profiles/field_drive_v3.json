@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "units": "W is one mat side; angles in radians; time in seconds",
+  "base": "field_drive_v2.json",
+  "fit_runs": [
+    "b4eca967",
+    "99713ecd"
+  ],
+  "scope": "Forward high-PWM turns on the recorded mat. Blend from 0.65 to 0.90 peak PWM. Effective belt-midpoint offset during turns. Coast time constant retained from v2.",
+  "parameters": {
+    "speed_W_s": 0.18960371890810027,
+    "yaw_gain_rad_s": 0.6997714300941801,
+    "yaw_trim_rad_s": -0.01897211462187548,
+    "accel_tau_s": 0.15,
+    "brake_tau_s": 0.06857445119163734,
+    "yaw_tau_s": 0.15,
+    "low_forward": {
+      "peak_pwm": 0.4,
+      "fade_end_pwm": 0.65,
+      "speed_W_s": 0.22395933781317598,
+      "left_yaw_gain_rad_s": 0.773534244456818,
+      "left_turn_threshold": 0.06543088711272461
+    },
+    "high_forward": {
+      "onset_pwm": 0.65,
+      "full_pwm": 0.9,
+      "left_yaw_gain_rad_s": 0.7616857589674949,
+      "right_yaw_gain_rad_s": 0.7482240175275364,
+      "mid_yaw_curve_rad_s": -0.25706692970340833,
+      "pivot_offset_W": -0.02391339505958397
+    }
+  }
+}

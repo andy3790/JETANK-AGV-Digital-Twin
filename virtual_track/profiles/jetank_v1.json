@@ -1,0 +1,53 @@
+{
+  "schema_version": 2,
+  "description": "SSAFY square mat traced from user photos. Stock Waveshare JETANK. Camera optics and dimensions remain explicit estimates until calibration.",
+  "image": {"width": 224, "height": 224, "format": "JPEG"},
+  "camera": {
+    "projection": "opencv_fisheye",
+    "calibration_status": "manufacturer_fov_prior_unmeasured",
+    "height_m": 0.15,
+    "forward_offset_m": 0.20,
+    "lateral_offset_m": 0.0,
+    "pitch_down_deg": 50.0,
+    "capture_width": 816,
+    "capture_height": 616,
+    "capture_fps": 30,
+    "diagonal_fov_deg": 160.0,
+    "fisheye_coefficients": [0.0, 0.0, 0.0, 0.0],
+    "intrinsics_px": null,
+    "horizontal_fov_deg": 127.7,
+    "radial_k1": -0.08,
+    "radial_k2": 0.015,
+    "overscan": 1.5,
+    "render_pixels_per_output_pixel": 1.1
+  },
+  "camera_response": {
+    "profile": "pjt8_jpeg150_fixed_v1", "center_blur_sigma_px": 0.28, "edge_blur_sigma_px": 0.60,
+    "sharpen_amount": 0.10, "tone_gamma": 1.0, "input_black_dn": 12.0,
+    "contrast": 0.90, "black_level_dn": 23.0, "exposure_ev": 0.08,
+    "white_balance_rgb": [0.99613, 0.99322, 1.01065], "vignette_strength": 0.15,
+    "saturation": 0.90, "read_noise_sigma_dn": 0.45, "shot_noise_dn": 0.18, "chroma_noise_sigma_dn": 0.18
+  },
+  "jpeg": {"quality": 95, "subsampling": "4:2:0", "progressive": false, "reference_profile": "calibration/reference_analysis.json"},
+  "robot": {
+    "length_m": 0.26, "width_m": 0.20, "height_m": 0.11,
+    "track_width_m": 0.035, "track_center_separation_m": 0.165, "clearance_margin_m": 0.025,
+    "dimensions_status": "photo_estimate_not_manufacturer_dimensions", "arm_link_lengths_m": [0.09, 0.16]
+  },
+  "drive": {
+    "model": "skid_steer_kinematic", "calibration_status": "unmeasured_preview_only",
+    "max_track_speed_m_s": 0.25, "effective_track_separation_m": 0.20,
+    "motor_deadband": 0.10, "time_constant_s": 0.15, "left_gain": 1.0, "right_gain": 1.0
+  },
+  "track": {
+    "type": "reference_square", "map_side_m": 1.0, "map_side_estimate_interval_m": [0.8, 1.2],
+    "scale_status": "photo_estimate_using_assumed_0.20m_track_outer_width",
+    "routes": ["outer", "left_branch", "right_branch"], "line_width_m": 0.020, "samples": 240,
+    "off_track_threshold_m": 0.10, "radius_x_m": 1.55, "radius_y_m": 1.05
+  },
+  "labels": {"legacy_route_id": "outer", "near_lookahead_m": 0.18, "far_lookahead_m": 0.36, "min_track_pixels": 24, "min_track_fraction": 0.001, "sweep_distance_m": 0.30, "sweep_turn_deg": 60, "sweep_step_m": 0.010},
+  "randomization": {"track_scale_range": [1.0, 1.0], "line_width_range_m": [0.020, 0.020], "camera_height_jitter_m": 0.0, "camera_pitch_jitter_deg": 0.0, "fov_jitter_deg": 0.0, "obstacle_count": [2, 5]},
+  "render": {"engine": "CYCLES", "samples": 16, "denoise": true, "threads": 4},
+  "scenarios": ["on_track", "left_departure", "right_departure", "heading_error", "reverse", "lost", "obstacle", "black_distractor"],
+  "split_cycle": ["train", "train", "train", "train", "train", "train", "train", "val", "test", "train"]
+}

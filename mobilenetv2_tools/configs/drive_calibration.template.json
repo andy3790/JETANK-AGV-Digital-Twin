@@ -1,0 +1,21 @@
+{
+  "status": "unmeasured",
+  "contract_hash": "REPLACE_WITH_VALIDATE_OUTPUT",
+  "model_hash": "REPLACE_WITH_VALIDATED_MODEL_HASH",
+  "camera_calibration_status": "unmeasured",
+  "thresholds_validated": false,
+  "measured_latency_p99_s": null,
+  "actuator_response_s": null,
+  "trusted_horizon_m": 0.30,
+  "distance_margin_m": 0.05,
+  "max_speed_mps": 0.15,
+  "curve_speed_mps": 0.08,
+  "recovery_speed_mps": 0.05,
+  "recovery_lateral_m": 0.06,
+  "max_frame_age_s": 0.20,
+  "effective_track_spacing_m": null,
+  "braking_table": [],
+  "left_speed_pwm": [],
+  "right_speed_pwm": [],
+  "notes": "Fill measured monotonic [speed_mps, braking_distance_m] and [track_speed_mps, signed_pwm] tables. Braking starts after actuator response; latency must include capture. Preview values are not measured capabilities."
+}

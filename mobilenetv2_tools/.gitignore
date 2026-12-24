@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+runs/
+artifacts/
+data/
+*.engine
+.notebook_runtime/
+.notebook_state/
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/

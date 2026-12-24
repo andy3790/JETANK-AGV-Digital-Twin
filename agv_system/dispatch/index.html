@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JETANK · 로컬 배차</title>
+<link rel="stylesheet" href="/style.css">
+<header>
+  <strong>JETANK <span>로컬 배차</span></strong>
+  <div id="link">상태 미확인</div>
+  <button id="stop">정지 · 임무 취소</button>
+</header>
+<main>
+  <section class="setup">
+    <div><small>합성 지도 · 모터 대역</small><h1>작업 구역 이동</h1></div>
+    <div class="buttons">
+      <button id="claim" disabled>운영권 받기</button>
+      <button id="open" disabled>작업 열기</button>
+      <button id="reset" disabled>재점검 후 RESET</button>
+      <button id="auto" disabled>자동 준비</button>
+      <button id="end" disabled>작업 종료</button>
+    </div>
+  </section>
+  <section class="telemetry">
+    <div>환경 / 지도<b>demo / v1</b></div>
+    <div>작업 번호<b id="run">—</b></div>
+    <div>운영권<b id="owner">—</b></div>
+    <div>AGV 상태<b id="state">—</b></div>
+    <div>출력 응답<b id="zero">미확인</b></div>
+  </section>
+  <div class="layout">
+    <section class="map">
+      <div class="row"><h2>확인된 노선</h2><span id="where">위치 미확인</span></div>
+      <svg viewBox="0 0 410 220" role="img" aria-label="합성 지도. J에서 B로 직행하거나 K를 거쳐 B에 도착. X는 미연결">
+        <g id="JB"><path d="M68 56 H314 m-9 -6 l9 6 -9 6"/><text x="180" y="43">JB · 좌</text></g>
+        <g id="JK"><path d="M63 69 L187 169 m-3 -11 l3 11 -11 -2"/><text x="90" y="151">JK · 우</text></g>
+        <g id="KB"><path d="M215 168 L326 70 m-11 2 l11 -2 -3 11"/><text x="265" y="148">KB</text></g>
+        <circle id="J" cx="48" cy="56" r="19"/><text x="48" y="61">J</text>
+        <circle id="B" cx="336" cy="56" r="19"/><text x="336" y="61">B</text>
+        <circle id="K" cx="201" cy="181" r="19"/><text x="201" y="186">K</text>
+        <circle id="X" cx="363" cy="181" r="19"/><text x="363" y="186">X</text>
+      </svg>
+      <div class="row"><span id="route">경로 미선택</span><span id="blocked">차단 없음</span></div>
+    </section>
+    <section class="order">
+      <label for="target">목적지 · 정차점</label>
+      <select id="target" disabled></select>
+      <button id="suggestion" hidden></button>
+      <button id="preview" disabled>1　경로 미리보기</button>
+      <button id="approve" disabled>2　이번 구간 승인</button>
+      <button id="start" disabled>3　구간 시작</button>
+      <label><input type="checkbox" id="obstacle"> 이번 구간 입구에 장애물 모의</label>
+    </section>
+  </div>
+  <section class="result" aria-live="polite">
+    <b id="phase">운영권을 받은 뒤 작업을 여세요.</b>
+    <div id="detail"></div>
+    <div id="error" role="alert"></div>
+  </section>
+  <footer>
+    <span id="audit"></span>
+    <span>단절 시 정지 · 차체 정지 미측정</span>
+  </footer>
+</main>
+<script src="/app.js"></script>
+</html>

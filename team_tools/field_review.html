@@ -1,0 +1,71 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>JETANK 실측 영상 검수</title>
+<style>
+body{font:16px/1.55 "Malgun Gothic",sans-serif;max-width:1150px;margin:28px auto;padding:0 18px;color:#182422}
+main{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}section{padding:14px;background:#f2f5f3}
+video{width:100%}input,button,select{font:inherit;margin:.2rem;padding:.2rem}label{display:inline-block}
+#cam{width:min(100%,340px);cursor:crosshair}video{cursor:crosshair}#map{width:115px;vertical-align:middle}
+input[type=number]{width:5em}button{cursor:pointer} output{display:block;white-space:pre-wrap}
+@media(max-width:750px){main{grid-template-columns:1fr}}
+</style><h1>JETANK 실측 영상 검수</h1>
+<main><section><h2>고정 휴대폰 영상</h2>
+<video id="phone" src="__VIDEO__" controls playsinline></video>
+<label>영상 직접 열기 <input id="pick" type="file" accept="video/*"></label><br>
+<button id="earlier">0.03초 전</button><button id="later">0.03초 후</button>
+<p>두 영상에서 같은 신호가 처음 보이는 장면을 맞춘 후 시작·종료를 각각 기록하세요. 휴대폰 영상은 위치를 선택할 때 일시 정지하세요.</p>
+<button id="sync1">시작 신호</button><button id="sync2">종료 신호</button>
+<p><img id="map" src="mat.jpg" alt="기준 매트 방향"> 기준 그림의 왼쪽 위부터 시계 방향으로 네 모서리를 누르세요. 시작 신호 시각에서 차체 앞·뒤 표식 중심도 차례로 누르세요.</p>
+<button id="corners">매트 네 모서리 지정</button><button id="stickers">차체 앞·뒤 지정</button>
+<output id="status"></output></section>
+<section><h2>차체 카메라 원본</h2><img id="cam" alt="차체 카메라"><br>
+<button id="prev">이전</button><input id="idx" type="range" min="0" value="0"><button id="next">다음</button><b id="number"></b>
+<p>선의 왼쪽과 오른쪽 경계를 차례로 누르세요. 첫 클릭의 높이를 사용합니다. 검수용 세션마다 서로 다른 위치 네 프레임 이상에서 가까운·중간·먼 높이를 포함하세요.</p>
+<select id="kind"><option value="outer_ink">외곽선</option><option value="branch_ink">안쪽 분기</option><option value="background">확실한 배경</option></select>
+<button id="absent">이 프레임 전체에 길 없음</button><button id="undo">최근 표시 취소</button><output id="labels"></output>
+</section></main><h2>실측값</h2><p>단위는 m입니다. 휴대폰 렌즈 바로 아래 지점의 좌표는 매트 중심을 원점으로 오른쪽이 +X, 기준 그림 위쪽이 +Y입니다. 차체 카메라의 앞쪽·왼쪽 거리는 차체 중심 기준입니다.</p>
+<div id="measures"></div>
+<label>보정 분할 <select id="role"><option value="fit">적합</option><option value="holdout">독립 검증</option></select></label>
+<label>인식 학습 분할 <select id="split"><option value="train">학습</option><option value="val">검증</option><option value="test">시험</option></select></label>
+<details><summary>최종 실차 시험 기록</summary>
+<p>완주 시험은 두 동기 신호 사이를 채점합니다. 정지한 프레임의 외곽선 또는 빈 바닥을 확인하세요. 재배치 시험은 차체가 멈출 때까지 옮기지 않고, 길만 가린 뒤 다시 보여 주세요.</p>
+<label>시험 <select id="trialkind"><option value="">보정 촬영</option><option value="lap">한 바퀴</option><option value="merge">S자 합류</option><option value="negative">빈 바닥</option><option value="replace">소실·복귀</option></select></label>
+<label>버전 <select id="version"><option value="auto">자동 주행 후보</option><option value="previous">기존판</option></select></label>
+<label>시작점 또는 시험 번호 <input type="number" value="1" min="1" id="slot"></label>
+<label>채점 방향 <select id="sign"><option value="1">정방향</option><option value="-1">역방향</option></select></label>
+<label><input type="checkbox" id="intervened">진행 중 사람이 개입</label>
+<button id="loss">현재 프레임에서 길 소실</button><button id="returned">현재 프레임에서 길 다시 보임</button></details>
+<button id="download">검수 JSON 저장</button><output id="err"></output>
+<script>
+const info=__RECORDING__, el=id=>document.getElementById(id), phone=el('phone'), cam=el('cam');
+const u=info.run;Object.assign(u,{sync:[],corners_px:[],stickers_px:[],outer_ink:[],branch_ink:[],background:[],no_track:[]});
+let action=null,pending=null;const history=[];let i=0;el('idx').max=info.frames.length-1;
+function showFrame(j){i=Math.max(0,Math.min(info.frames.length-1,j));el('idx').value=i;cam.src='images/'+info.frames[i]+'.jpg';el('number').textContent=' #'+info.frames[i];pending=null;labels()}
+function labels(){el('labels').textContent=['outer_ink','branch_ink','background','no_track'].map(k=>k+' '+JSON.stringify(u[k].filter(r=>Array.isArray(r)?r[0]===info.frames[i]:r===info.frames[i]))).join('\n')}
+el('prev').onclick=()=>showFrame(i-1);el('next').onclick=()=>showFrame(i+1);el('idx').oninput=e=>showFrame(+e.target.value);
+el('pick').onchange=e=>{phone.src=URL.createObjectURL(e.target.files[0])};
+el('earlier').onclick=()=>{phone.pause();phone.currentTime=Math.max(0,phone.currentTime-.03)};
+el('later').onclick=()=>{phone.pause();phone.currentTime+=.03};
+function note(){el('status').textContent='동기 '+JSON.stringify(u.sync)+'\n모서리 '+JSON.stringify(u.corners_px)+'\n표식 '+JSON.stringify(u.stickers_px)}
+for(const [j,id] of ['sync1','sync2'].entries()){el(id).onclick=()=>{phone.pause();u.sync[j]=[phone.currentTime,info.frames[i]];note()}}
+el('corners').onclick=()=>{phone.pause();u.corners_px=[];action='corners_px';note()};
+el('stickers').onclick=()=>{phone.pause();if(u.sync[0])phone.currentTime=u.sync[0][0];u.stickers_px=[];action='stickers_px';note()};
+function coords(e,w,h){const r=e.target.getBoundingClientRect();return [Math.max(0,Math.min(w-1,Math.floor((e.clientX-r.left)*w/r.width))),Math.max(0,Math.min(h-1,Math.floor((e.clientY-r.top)*h/r.height)))]}
+phone.onclick=e=>{if(!action||!phone.videoWidth)return;phone.pause();u[action].push(coords(e,phone.videoWidth,phone.videoHeight));if(u[action].length===(action==='corners_px'?4:2))action=null;note()};
+cam.onclick=e=>{let [x,y]=coords(e,224,224);if(!pending){pending=[x,y];el('labels').textContent='같은 띠의 반대쪽 경계를 누르세요.';return}
+const k=el('kind').value;u[k].push([info.frames[i],pending[1],Math.min(x,pending[0]),Math.max(x,pending[0])]);history.push(k);pending=null;labels()};
+el('absent').onclick=()=>{u.no_track.push(info.frames[i]);history.push('no_track');labels()};
+el('undo').onclick=()=>{if(history.length)u[history.pop()].pop();pending=null;labels()};
+el('loss').onclick=()=>{u.loss_frame=info.frames[i];if(!u.no_track.includes(u.loss_frame))u.no_track.push(u.loss_frame);labels()};
+el('returned').onclick=()=>{u.return_frame=info.frames[i];u.visible_frames=[u.return_frame];el('labels').textContent='복귀 프레임 '+u.return_frame};
+const fields={mat_side_m:'매트 변',line_width_m:'검은 선 폭',phone_height_m:'휴대폰 높이',marker_height_m:'표식 높이',marker_spacing_m:'앞뒤 표식 간격',foot_x:'휴대폰 아래 X',foot_y:'휴대폰 아래 Y',lens_forward_m:'차체 렌즈 전방',lens_left_m:'차체 렌즈 왼쪽',lens_height_m:'차체 렌즈 높이'};
+for(const [k,v] of Object.entries(fields)){let label=document.createElement('label');label.textContent=v+' ';let input=document.createElement('input');input.type='number';input.step='.001';input.id=k;label.append(input);el('measures').append(label)}
+el('download').onclick=()=>{try{let m={};for(const k of Object.keys(fields)){if(!el(k).value)throw Error(fields[k]+' 값이 필요합니다.');m[k]=Number(el(k).value)}
+m.phone_foot_xy_m=[m.foot_x,m.foot_y];delete m.foot_x;delete m.foot_y;
+if(!u.sync[0]||!u.sync[1]||u.corners_px.length!==4||u.stickers_px.length!==2)throw Error('동기 신호와 모서리·표식을 모두 지정하세요.');
+u.role=el('role').value;u.learning_split=el('split').value;
+if(el('trialkind').value){u.trial_kind=el('trialkind').value;u.version=el('version').value;u.slot=+el('slot').value;u.scoring_sign=+el('sign').value;
+u.trial=u.trial_kind+'_'+u.slot+'_'+(u.scoring_sign>0?'fwd':'rev');u.intervened=el('intervened').checked;u.learning_split='test'}
+let a=document.createElement('a');a.download='review_'+u.run_id+'.json';
+a.href=URL.createObjectURL(new Blob([JSON.stringify({measurements:m,run:u},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+el('err').textContent='내려받은 JSON을 이 review.html 옆에 두세요.'}catch(e){el('err').textContent=e.message}};
+showFrame(0)
+</script></html>

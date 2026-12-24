@@ -1,0 +1,80 @@
+{
+  "source_map_photo": "20261113_133233.jpg",
+  "source_robot_photo": "20261113_133343.jpg",
+  "picking_image_size": [
+    1000,
+    750
+  ],
+  "original_photo_size": [
+    4000,
+    3000
+  ],
+  "map_corners": [
+    [
+      303,
+      124
+    ],
+    [
+      735,
+      164
+    ],
+    [
+      654,
+      693
+    ],
+    [
+      30,
+      505
+    ]
+  ],
+  "photo_to_square_homography": [
+    0.003607989168433014,
+    0.0025852520813181437,
+    -1.4137919761186533,
+    -0.0004724401353750323,
+    0.005102353462050348,
+    -0.48954246827560843,
+    0.00043241311535462465,
+    0.0020990107575008473,
+    1.0
+  ],
+  "robot_photo_map_corners": [
+    [
+      261,
+      300
+    ],
+    [
+      594,
+      314
+    ],
+    [
+      664,
+      582
+    ],
+    [
+      100,
+      565
+    ]
+  ],
+  "robot_photo_tread_contacts": [
+    [
+      512,
+      417
+    ],
+    [
+      593,
+      419
+    ]
+  ],
+  "tread_width_fraction_of_map": 0.19359377503952319,
+  "assumed_robot_width_m": 0.2,
+  "computed_map_side_m": 1.0330910689621553,
+  "rounded_config_map_side_m": 1.0,
+  "estimate_interval_m": [
+    0.8,
+    1.2
+  ],
+  "status": "photo_estimate_not_metric_calibration",
+  "uncertainty": "Chassis width is itself an estimate; occluded sheet corner and phone perspective/lens/folds add error. Interval is a working range, not a statistical confidence interval.",
+  "camera_pose_note": "Raised arm in phone photo does not match all training captures. Default capture height/pitch are a visual fit to 224x224 training images, not derived solely from raised-arm photo."
+}

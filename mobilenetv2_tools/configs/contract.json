@@ -1,0 +1,24 @@
+{
+  "schema_version": "jetank-multitask-v1",
+  "preprocess_version": "rgb224-full-frame-fisheye-v1",
+  "coordinate_version": "body-ground-x-forward-y-left-metres-v1",
+  "label_version": "observable-sweeps-v1",
+  "path_version": "outer-nearest-018-027-036-arc030-60deg-v1",
+  "input": {
+    "width": 224, "height": 224, "color": "RGB",
+    "mean": [0.485, 0.456, 0.406], "std": [0.229, 0.224, 0.225],
+    "resize": "reject_non_224", "lens": "retain_fisheye", "mirror": false
+  },
+  "backbone": {"name": "mobilenet_v2", "width_mult": 1.0, "weights": "IMAGENET1K_V2", "features": [1280, 7, 7]},
+  "heads": {"version": "spatial-conv32-fc128-v1", "channels": 32, "hidden": 128},
+  "directions": ["left", "straight", "right"],
+  "states": ["clear", "blocked", "unknown"],
+  "route_id": "outer",
+  "waypoint_distances_m": [0.18, 0.27, 0.36],
+  "waypoint_rule": "nearest point on directed closed route, then arc-length lookahead",
+  "robot": {"length_m": 0.26, "width_m": 0.20, "height_m": 0.11, "clearance_margin_m": 0.025, "status": "photo_estimate"},
+  "paths": {"distance_m": 0.30, "turn_deg": 60.0, "step_m": 0.01},
+  "observability": {"version": "visible-surface-and-new-ground-coverage-v1", "grid_m": 0.015, "min_ground_coverage": 0.98, "depth_tolerance_m": 0.012, "min_obstacle_pixels": 3},
+  "thresholds": {"status": "initial_unvalidated", "clear_min": 0.80, "blocked_max": 0.10, "unknown_max": 0.10, "waypoint_visible_min": 0.60, "road_visible_min": 0.60},
+  "training": {"coordinate_scale_m": 0.30, "loss_weights": [1.0, 1.0, 0.5, 0.5], "head_lr": 0.001, "joint_head_lr": 0.0001, "joint_backbone_lr": 0.00001}
+}

@@ -1,0 +1,14 @@
+{
+  "release_id": "jetank-team-v6-20261116",
+  "contract_file": "mobilenetv2_tools/configs/contract_motion_v6.json",
+  "contract_hash": "e7d05c43fc4182eb3d9e6413d0f2105bd7f415c42655af729bd68d6c67c4b03c",
+  "backbone_file": "team_tools/reference/shared_backbone_v6.pt",
+  "backbone_file_sha256": "5b7a37aa356880dbeb6e26e5297665973764165bed7b50333de2a135e5602a43",
+  "backbone_hash": "f6444caaefab48a568f7e55daf496ecbdb13ec3a8944cb5225a5fd26f84b6ef3",
+  "model_hash": "f741561eaca8f0433b9336dd6e74ec22afb2bfb22469a2817b1d26c0ae59b9d5",
+  "source_checkpoint_sha256": "bcfbad928349a0109352e7ee1d4ea3271a0af944d859fd172d52841b22568062",
+  "initialization": "ImageNet features reused; v6 heads initialized once and untrained",
+  "training_executed": false,
+  "freeze_backbone": true,
+  "freeze_batchnorm": true
+}

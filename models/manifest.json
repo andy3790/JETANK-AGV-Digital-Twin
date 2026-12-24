@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "bundled_weights": false,
+  "release_candidates": [],
+  "preprocess": {
+    "raw": "uint8 BGR 224x224",
+    "order": "RGB NCHW",
+    "scale": 255,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "retain_fisheye": true
+  },
+  "contract": "mobilenetv2_tools/configs/contract_motion_v6.json",
+  "dtype": "float32",
+  "tensors": {
+    "image": [
+      1,
+      3,
+      224,
+      224
+    ],
+    "motions": [
+      1,
+      16,
+      5
+    ],
+    "route_logits": [
+      1,
+      3,
+      56,
+      56
+    ],
+    "steering": [
+      1,
+      1
+    ],
+    "collision_logits": [
+      1,
+      16,
+      3
+    ],
+    "visual": [
+      1,
+      128
+    ]
+  },
+  "graphs": {
+    "road": {
+      "file": "road.onnx",
+      "phase": "R12",
+      "inputs": [
+        "image"
+      ],
+      "outputs": [
+        "route_logits",
+        "steering"
+      ]
+    },
+    "collision": {
+      "file": "collision.onnx",
+      "phase": "Passage V6 / 6A",
+      "inputs": [
+        "image",
+        "motions"
+      ],
+      "outputs": [
+        "collision_logits"
+      ]
+    },
+    "combined": {
+      "file": "combined.onnx",
+      "phase": "6A",
+      "inputs": [
+        "image",
+        "motions"
+      ],
+      "outputs": [
+        "route_logits",
+        "steering",
+        "collision_logits"
+      ]
+    },
+    "visual": {
+      "file": "visual.onnx",
+      "phase": "11",
+      "inputs": [
+        "image"
+      ],
+      "outputs": [
+        "route_logits",
+        "steering",
+        "visual"
+      ]
+    }
+  },
+  "artifacts": {
+    "R12": [
+      "road.onnx",
+      "drive.json",
+      "reference.npz"
+    ],
+    "Passage V6": [
+      "collision_head.zip",
+      "shared_backbone_v6.pt"
+    ],
+    "6A source": [
+      "road_following_auto.pt",
+      "auto_candidate.json"
+    ],
+    "6A export": [
+      "collision.onnx",
+      "combined.onnx"
+    ],
+    "11": [
+      "visual.onnx",
+      "scorer.npz",
+      "expected.npz"
+    ]
+  }
+}

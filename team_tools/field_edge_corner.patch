@@ -1,0 +1,62 @@
+diff --git a/field_model.py b/field_model.py
+index f40cf03..61b056d 100644
+--- a/field_model.py
++++ b/field_model.py
+@@ -57,7 +57,7 @@ def export_field(checkpoint, spec, out):
+             super().__init__()
+             self.model = model
+         def forward(self, image):
+-            return self.model.road_outputs(self.model.backbone(image))
++            return self.model.road_from_image(image) if hasattr(self.model,"road_from_image") else self.model.road_outputs(self.model.backbone(image))
+     head = ImageRoad().eval()
+     path = out / "road_field_fp32.onnx"
+     names = ["waypoints_px","waypoint_visible_logits","road_visible_logit"]
+diff --git a/road_control.py b/road_control.py
+index e6527e3..ab96a67 100644
+--- a/road_control.py
++++ b/road_control.py
+@@ -124,18 +124,22 @@ class FieldController:
+     settings = dict(reacquire_s=0.20, slew_pwm_per_s=2.0, sharp_curve_scale=0.70, near_only_scale=0.65)
+ 
+     def __init__(self, mode="smooth", calibration=None, lookahead=.10, curve_scale=.70):
+-        if mode not in ("legacy", "smooth", "ground", "centered"):
++        if mode not in ("legacy", "smooth", "ground", "centered", "taught"):
+             raise ValueError("Unknown controller: " + str(mode))
+         self.mode = mode
+-        self.centered = mode in ("ground", "centered")
++        self.centered = mode in ("ground", "centered", "taught")
+         if self.centered:
+             if not calibration:
+                 raise ValueError("Camera and drive calibration required for chassis tracking")
+             self.policy = CenterPolicy(calibration["camera"], calibration["drive"], integrate, velocity_commands,
+-                                       lookahead, curve_scale, history=mode=="centered",
++                                       lookahead, curve_scale, history=mode in ("centered","taught"),
+                                        edge_band=calibration.get("edge_band",(.93,.988)),
+                                        entry_margin=calibration.get("entry_margin",.020),
+-                                       edge_lead_s=calibration.get("edge_lead_s",0.))
++                                       edge_lead_s=calibration.get("edge_lead_s",0.),
++                                       corner_timing=calibration.get("corner_timing"),
++                                       teaching_map=calibration.get("teaching_map") if mode=="taught" else None)
++            if mode=="taught" and self.policy.navigator is None:
++                raise ValueError("An independent teaching map is required")
+         else:
+             self.policy = RoadPolicy()
+         self.stop("startup")
+@@ -148,7 +152,7 @@ class FieldController:
+         self.target = None
+         self.scale = None
+ 
+-    def step(self, points, scores, road, speed, now, captured):
++    def step(self, points, scores, road, speed, now, captured, rgb=None):
+         if not 0 <= now - captured < MAX_AGE:
+             self.stop("stale_capture")
+             return None, "카메라 영상 지연"
+@@ -171,7 +175,7 @@ class FieldController:
+         valid = scores >= VISIBLE
+         if self.centered:
+             try:
+-                pwm, reason = self.policy.select(points, scores, valid, speed, now)
++                pwm, reason = self.policy.select(points, scores, valid, speed, now, rgb)
+             except ValueError:
+                 self.stop("invalid_ground_waypoints")
+                 return None, "차체 앞쪽 도로 좌표를 사용할 수 없습니다."

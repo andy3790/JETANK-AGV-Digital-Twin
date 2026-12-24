@@ -1,0 +1,2 @@
+# Optional, in the Pi panel environment only. Supply a local GGUF separately.
+llama-cpp-python>=0.3,<0.4

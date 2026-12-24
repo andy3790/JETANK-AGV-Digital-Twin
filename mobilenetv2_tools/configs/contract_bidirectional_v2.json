@@ -1,0 +1,101 @@
+{
+  "schema_version": "jetank-multitask-v1",
+  "preprocess_version": "rgb224-full-frame-fisheye-v1",
+  "coordinate_version": "body-ground-x-forward-y-left-metres-v1",
+  "label_version": "observable-sweeps-bidirectional-v2",
+  "path_version": "outer-heading-aligned-018-027-036-arc030-60deg-v2",
+  "input": {
+    "width": 224,
+    "height": 224,
+    "color": "RGB",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "resize": "reject_non_224",
+    "lens": "retain_fisheye",
+    "mirror": false
+  },
+  "backbone": {
+    "name": "mobilenet_v2",
+    "width_mult": 1.0,
+    "weights": "IMAGENET1K_V2",
+    "features": [
+      1280,
+      7,
+      7
+    ]
+  },
+  "heads": {
+    "version": "spatial-conv32-fc128-v1",
+    "channels": 32,
+    "hidden": 128
+  },
+  "directions": [
+    "left",
+    "straight",
+    "right"
+  ],
+  "states": [
+    "clear",
+    "blocked",
+    "unknown"
+  ],
+  "route_id": "outer",
+  "waypoint_distances_m": [
+    0.18,
+    0.27,
+    0.36
+  ],
+  "waypoint_rule": "nearest point on undirected closed route, choose traversal aligned with body heading, then arc-length lookahead",
+  "robot": {
+    "length_m": 0.26,
+    "width_m": 0.2,
+    "height_m": 0.11,
+    "clearance_margin_m": 0.025,
+    "status": "photo_estimate"
+  },
+  "paths": {
+    "distance_m": 0.3,
+    "turn_deg": 60.0,
+    "step_m": 0.01
+  },
+  "observability": {
+    "version": "visible-surface-and-new-ground-coverage-v1",
+    "grid_m": 0.015,
+    "min_ground_coverage": 0.98,
+    "depth_tolerance_m": 0.012,
+    "min_obstacle_pixels": 3
+  },
+  "thresholds": {
+    "status": "initial_unvalidated",
+    "clear_min": 0.8,
+    "blocked_max": 0.1,
+    "unknown_max": 0.1,
+    "waypoint_visible_min": 0.6,
+    "road_visible_min": 0.6
+  },
+  "training": {
+    "coordinate_scale_m": 0.3,
+    "loss_weights": [
+      1.0,
+      1.0,
+      0.5,
+      0.5
+    ],
+    "head_lr": 0.001,
+    "joint_head_lr": 0.0001,
+    "joint_backbone_lr": 1e-05
+  },
+  "waypoint_direction": {
+    "mode": "heading_aligned",
+    "min_heading_preference": 0.1,
+    "probe_m": 0.01
+  }
+}

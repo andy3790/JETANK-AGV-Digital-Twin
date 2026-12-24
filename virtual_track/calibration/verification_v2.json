@@ -1,0 +1,48 @@
+{
+  "geometry_unit_tests": {
+    "passed": 12
+  },
+  "camera_checks": "passed: fisheye roundtrip, fixed response, real JPEG contract, dense route/photo-mask alignment",
+  "blender_checks": "passed: ray UV classes, occlusion, room-aware deterministic retries, sidebar operations",
+  "saved_scene_check": "passed: packed textures, material viewport, manual image/label export",
+  "sources": {
+    "original_images_checked": 150,
+    "original_images_unchanged": true,
+    "photo_files": {
+      "20261113_133233.jpg": "7d485f02ab9c71b6a01ef44101b4497895fc73b5e4e1cddf988a6e6524c12deb",
+      "20261113_133343.jpg": "69e184f547c88e7e218f7e660b4c0801fd4cb0558d743c1396912ad7cb9238cb"
+    }
+  },
+  "comparison": {
+    "matched": "matched_comparison_v2.json",
+    "additional_view": "heldout_comparison_v2.json"
+  },
+  "dataset": "../datasets/jetank_photo_v2_80/validation.json",
+  "dataset_validation": {
+    "status": "passed",
+    "samples": 80,
+    "groups": 10,
+    "splits": {
+      "train": 64,
+      "val": 8,
+      "test": 8
+    },
+    "scenarios": {
+      "on_track": 10,
+      "left_departure": 10,
+      "right_departure": 10,
+      "heading_error": 10,
+      "reverse": 10,
+      "lost": 10,
+      "obstacle": 10,
+      "black_distractor": 10
+    },
+    "duplicate_rgb_images": 0,
+    "jpeg_encoding_matches_real_reference": true,
+    "verified_asset_snapshots": 6
+  },
+  "initial_pose_review": {
+    "all_80_clear": true,
+    "repaired_samples": 6
+  }
+}

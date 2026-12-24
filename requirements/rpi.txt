@@ -1,0 +1,7 @@
+# 64-bit Raspberry Pi OS, CPython 3.13. System Mosquitto + libmosquitto 2.x required.
+# Qt 6.12 and NumPy 2.5 were present on the team Pi. Verify aarch64 wheels on the target.
+PySide6>=6.8,<7
+numpy>=2.1,<3
+opencv-python-headless>=4.11,<5
+# The older destination panel and diagnostic tools also import the Python client.
+paho-mqtt>=2,<3

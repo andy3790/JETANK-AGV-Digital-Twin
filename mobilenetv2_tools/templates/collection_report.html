@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JETANK 자동 라벨 수집 결과</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#183044;font:16px/1.6 "Segoe UI","Malgun Gothic",sans-serif}main{max-width:1120px;margin:auto;padding:30px 24px}h1{margin:0 0 8px}h2{font-size:19px;margin:0 0 12px}p{margin:8px 0}a{color:#175c9f}.summary,.viewer{background:white;border:1px solid #d7e1eb;border-radius:12px;padding:22px;margin:18px 0}.viewer{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1fr);gap:24px}canvas{width:100%;max-width:448px;background:#d7e1eb;border-radius:8px}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #d7e1eb;text-align:left}button,select{padding:8px 14px;font:inherit;background:white;border:1px solid #a9bacb;border-radius:6px}.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.badge{padding:3px 10px;border-radius:20px;background:#e4ebf3}.clear{color:#14633d}.blocked{color:#aa2634}.unknown{color:#8c5b0a}.muted{color:#52677b}.notice{border-left:4px solid #c98418;padding-left:12px}#identity{overflow-wrap:anywhere;font-size:13px}.legend{font-size:13px}.stats{overflow:auto}@media(max-width:700px){.viewer{grid-template-columns:1fr}main{padding:20px 12px}}
+</style>
+<main><h1>자동 라벨 수집 완료</h1><p class="muted">가상 촬영 → 방향별 충돌·도로 목표점 라벨 → 세션 분할 → 학습 준비 검사</p>
+<div class="summary"><h2 id="total"></h2><p id="readiness"></p><p id="reason" class="notice"></p><div class="stats"><table><thead><tr><th>분할</th><th>항목 / 원본 사진</th><th>clear</th><th>blocked</th><th>unknown</th><th>충돌 학습 제외</th><th>유효 목표점</th></tr></thead><tbody id="counts"></tbody></table></div><p class="muted">상태 개수는 각 동작 후보별 합계입니다. 같은 사진의 현재 속도 조건이 여러 개면 별도 항목으로 표시합니다. 라벨 생성 완료와 본 학습 준비 완료는 별도입니다. 가상환경은 실측 전 추정값입니다.</p><p><a href="dataset.jsonl">학습 라벨</a> · <a href="readiness.json">검사 결과</a></p></div>
+<p id="near-summary" class="notice"></p>
+<div class="toolbar"><label>분할 <select id="split"><option value="">전체</option><option>train</option><option>val</option><option>test</option></select></label><label id="ego-label" hidden>현재 속도 조건 <select id="ego"></select></label><button id="prev">이전</button><button id="next">다음</button><span id="position"></span><label><input type="checkbox" id="overlay" checked> 관측 가능한 목표점</label></div>
+<section class="viewer"><div><canvas id="photo" width="224" height="224"></canvas><p class="legend">목표점: <span style="color:#008f84">● 가까움</span> · <span style="color:#bc5800">● 중간</span> · <span style="color:#6b49b6">● 멂</span></p><p><a id="original">입력 RGB 이미지</a></p><p id="waypoint-rule" class="muted"></p><label><input type="checkbox" id="cause-overlay" checked> 충돌 원인 물체 표시</label><div id="geometry-panel"><p><label>경로 확인 <select id="candidate"><option value="0">좌전진 곡선</option><option value="1">직진</option><option value="2">우전진 곡선</option></select></label></p><canvas id="geometry" width="448" height="448"></canvas><p class="legend">위에서 본 장면 · 위쪽=전방 · 눈금 10cm<br>파랑=현재 차체 · 하늘색 점=카메라 · 초록 선=이동 경로<br>빨강=충돌 물체 · 점선=안전 여유폭 (학습 정답과 별도)</p><p id="contact-detail" class="muted"></p><p id="pivot-note" class="muted"></p></div></div><div><h2 id="scene"></h2><p id="identity" class="muted"></p><p id="scope" class="muted"></p><table><thead><tr><th>후보 경로</th><th>자동 라벨</th><th>판정 근거</th></tr></thead><tbody id="collision"></tbody></table><p id="road"></p><table><thead><tr><th>도로 목표점</th><th>관측·제외 이유</th><th id="coordinate-heading">좌표</th></tr></thead><tbody id="points"></tbody></table><p id="label-note" class="muted">unknown은 현재 관측 기준을 충족하지 못한 상태입니다. 미주석과 구분하며, 보이지 않는 목표점의 좌표는 학습에서 제외합니다.</p></div></section></main>
+<script id="collection-data" type="application/json">__COLLECTION_DATA__</script>
+<script>
+const data=JSON.parse(document.getElementById('collection-data').textContent), $=id=>document.getElementById(id);
+let selected=data.frames, index=0, generation=0;
+const directionNames=data.motion?data.motion.candidates.map(a=>`${a.v===0?'제자리 회전':`전진 ${Math.round(a.v*100)}cm/s`} · ${a.omega>0?'좌':a.omega<0?'우':'직진'} ${Math.abs(a.omega).toFixed(1)}rad/s · ${a.seconds}s`):['좌전진 곡선','직진','우전진 곡선'], colors=['#17e3c8','#ffb454','#bc9cff'];
+const reasonNames={no_route_at_row:'기준 행에 연결된 경로 없음',visible:'보임',behind_camera:'카메라 뒤',outside_image:'화면 밖',occluded:'앞 물체에 가림',no_depth:'깊이 근거 없음',surface_mismatch:'도로·깊이 근거 불일치',direction_ambiguous:'주행 방향 모호 · 좌표 학습 제외'};
+function row(target,values){const tr=document.createElement('tr');for(const value of values){const td=document.createElement('td');td.textContent=value;tr.append(td)}target.append(tr);return tr}
+$('total').textContent=`사진 ${data.unique_images??data.frames.length}장 · 속도 조건 포함 ${data.frames.length}항목 · 두 헤드용 라벨`;
+if(data.motion){$('candidate').replaceChildren();directionNames.forEach((name,i)=>$('candidate').add(new Option(name,String(i))));$('ego-label').hidden=false;data.motion.label_states.forEach((v,i)=>$('ego').add(new Option(`${(v[0]*100).toFixed(0)}cm/s, ${v[1].toFixed(1)}rad/s`,String(i))));}
+$('readiness').textContent=data.road_training_allowed&&!data.training_allowed?'도로 헤드 단독 학습 가능 · 충돌/전체 학습은 부족한 라벨 확인 필요':data.training_allowed?'최소 본 학습 조건 충족 — 주행 품질은 별도 검증 필요':'본 학습 준비 미충족 — 부족한 항목을 확인하세요';
+$('reason').textContent=data.simulator_collision_truth?data.blockers.join(' / '):data.blockers.some(x=>x.includes('clear'))?'clear 예제가 부족합니다. 카메라에서 후보 경로를 확인할 수 있는지 점검해야 합니다. 사진 수만 늘리거나 보이지 않는 영역을 clear로 바꾸지 않습니다.':data.blockers.join(' / ');
+$('reason').hidden=!data.blockers.length;
+for(const [name,s] of Object.entries(data.splits))row($('counts'),[name,`${s.images} / ${s.unique_images??s.images}`,s.collision.clear,s.collision.blocked,s.collision.unknown,s.collision_excluded??0,s.waypoint_coordinates]);
+$('near-summary').textContent=`가까운 목표점이 보이는 원본 사진: ${new Set(data.frames.filter(r=>r.labels.waypoint_valid[0]).map(r=>r.image)).size} / ${data.unique_images??data.frames.length}장. 나머지 사진은 아래 제외 이유를 확인하세요.`;
+$('scope').textContent=`좌·직진·우는 ${Math.round(data.path_distance_m*100)}cm 이동 / ±${data.path_turn_deg}° 회전 후보입니다. `+(data.simulator_collision_truth?'시뮬레이터의 차체·장애물 충돌 검사로 clear/blocked를 정합니다. 관측률은 참고 정보입니다.':`clear에는 신규 통과 바닥의 ${Math.round(data.clear_coverage*100)}% 관측이 필요합니다.`);
+if(data.simulator_collision_truth)$('label-note').textContent='충돌 없음은 clear, 충돌 있음은 blocked입니다. 카메라에 보이지 않아도 시뮬레이터 정답으로 판정합니다. 도로 목표점의 가시성 처리는 별도입니다.';
+if(data.requires_visible_collision_cause){
+ $('scope').textContent=`차체 전체가 30cm 이동하는 세 후보입니다. 좌우는 전진하며 ±${data.path_turn_deg}° 회전하며 제자리 회전과 다릅니다. 차체 통과와 안전 여유폭을 별도로 검사합니다.`;
+ $('label-note').textContent=`차체가 통과하면 clear입니다. blocked는 실제 충돌 원인 물체가 최소 ${data.minimum_cause_pixels}px 보일 때만 학습합니다. 원인이 안 보이거나 접촉이 수치적으로 불확실한 방향은 학습 제외입니다. 세 경로가 막혀도 다른 각도의 통과 가능성은 별도입니다.`;
+}
+if(data.motion){$('scope').textContent=`속도·회전량이 다른 ${data.directions.length}개 동작을 각각 평가합니다. 현재 속도에서의 반응 지연도 포함하며, 제자리 회전은 차체 모서리가 쓸고 지나가는 영역까지 검사합니다.`;$('label-note').textContent=`clear는 해당 동작의 차체 통과 가능, blocked는 충돌 원인이 ${data.minimum_cause_pixels}px 이상 보임을 뜻합니다. 보이지 않는 충돌과 수치적으로 불확실한 접촉은 학습 제외입니다. 현재 속도 조건은 합성 조건이며 실측값이 아닙니다.`;}
+function explain(g,d,i){
+ const a=g?.candidates[i];if(!a)return d.ground_coverage?.[i]==null?'기록 없음':`${(d.ground_coverage[i]*100).toFixed(1)}% / ${d.visible_obstacle_pixels?.[i]??'—'}px`;
+ if(d.collision_exclusion_reason?.[i]==='blocking_cause_not_visible')return `원인 물체 ${a.visible_cause_pixels}px · 충돌 정답 학습 제외`;
+ if(d.collision_exclusion_reason?.[i]==='near_contact_resolution')return '미세 접촉 판정 불확실 · 학습 제외';
+ if(a.physical_sweep?.status==='clear')return a.margin_contact?'차체 통과 가능 · 안전 여유폭 부족':'차체 통과 가능';
+ if(a.physical_sweep?.status==='blocked')return `차체 충돌 · 원인 물체 ${a.visible_cause_pixels}px`;
+ return a.initial_margin_overlap?'출발점부터 안전 여유폭 겹침':a.margin_contact?'안전 여유폭 포함 경로에 물체 있음':'여유폭 포함 경로 통과 가능';
+}
+function drawGeometry(g){
+ $('geometry-panel').hidden=!g;if(!g)return;
+ const d=Number($('candidate').value)||0,a=g.candidates[d],ctx=$('geometry').getContext('2d');
+ const to=(x,y)=>[224-y*440,310-x*440];ctx.clearRect(0,0,448,448);ctx.fillStyle='#f4f7fa';ctx.fillRect(0,0,448,448);
+ ctx.strokeStyle='#dce4ec';ctx.lineWidth=1;ctx.setLineDash([]);
+ for(let q=-.6;q<=.71;q+=.1){ctx.beginPath();ctx.moveTo(...to(q,-.6));ctx.lineTo(...to(q,.6));ctx.stroke();ctx.beginPath();ctx.moveTo(...to(-.4,q));ctx.lineTo(...to(.8,q));ctx.stroke()}
+ function box(x,y,yaw,length,width,color,fill=false,dash=false){ctx.beginPath();for(const [i,p] of [[-1,-1],[1,-1],[1,1],[-1,1]].entries()){const u=p[0]*length/2,v=p[1]*width/2,xy=to(x+Math.cos(yaw)*u-Math.sin(yaw)*v,y+Math.sin(yaw)*u+Math.cos(yaw)*v);i?ctx.lineTo(...xy):ctx.moveTo(...xy)}ctx.closePath();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.setLineDash(dash?[4,4]:[]);if(fill)ctx.fill();else ctx.stroke();ctx.setLineDash([])}
+ const contacts=a.physical_sweep?.contacts??a.contacts,ids=new Set(contacts.map(x=>x.object_index));
+ for(const o of g.objects){const color=ids.has(o.index)?'#cc3244':o.collidable?'#677889':'#b7c5d0';ctx.fillStyle=color;ctx.strokeStyle=color;
+  if(o.shape==='sphere'||o.shape==='cylinder'){ctx.beginPath();ctx.arc(...to(...o.xy),o.radius*440,0,2*Math.PI);ctx.fill()}else box(...o.xy,o.yaw,o.length,o.width,color,true);
+ }
+ ctx.lineWidth=1;for(let i=0;i<a.poses.length;i+=3)box(...a.poses[i],g.robot.length_m,g.robot.width_m,'#68aa8977');
+ ctx.strokeStyle='#23804e';ctx.lineWidth=2;ctx.beginPath();a.poses.forEach((p,i)=>i?ctx.lineTo(...to(p[0],p[1])):ctx.moveTo(...to(p[0],p[1])));ctx.stroke();
+ box(0,0,0,g.robot.length_m,g.robot.width_m,'#226fb288',true);box(0,0,0,g.robot.length_m+2*a.margin_m,g.robot.width_m+2*a.margin_m,'#bd7b20',false,true);
+ ctx.fillStyle='#0cbed6';ctx.beginPath();ctx.arc(...to(...g.camera_xy),5,0,2*Math.PI);ctx.fill();
+ const contact=a.physical_sweep?.contacts[0];if(contact)box(...contact.pose,g.robot.length_m,g.robot.width_m,'#dc233c');
+ ctx.fillStyle='#183044';ctx.font='14px sans-serif';ctx.fillText('전방 ↑',200,20);ctx.fillText('좌',12,310);ctx.fillText('우',416,310);
+ const names=contacts.map(c=>g.objects[c.object_index].name).join(', ');
+ $('contact-detail').textContent=a.physical_sweep?.status==='unresolved'?'미세 접촉을 수치 해상도 내에서 확정할 수 없어 이 방향은 학습 제외입니다.':names?`충돌 원인: ${names}. ${a.initial_margin_overlap?'기존 판정은 출발점부터 여유폭이 겹쳤습니다.':''}`:(a.margin_contact?'차체 충돌은 없습니다. 기존 blocked는 추가 여유폭 때문에 발생했습니다.':'이 후보 경로에 충돌 물체가 없습니다.');
+ $('pivot-note').hidden=!!data.motion;
+ $('pivot-note').textContent='제자리 회전 비교 (학습 라벨 아님): '+g.pivot_comparison.map((p,i)=>`${i?'우':'좌'} ${p.body_contact?'차체 겹침 있음':p.margin_contact?'차체 표본 겹침 없음 · 여유 부족':'여유폭 포함 가능'}`).join(' / ');
+}
+$('coordinate-heading').textContent=data.rows_px?'이미지 (x, y) px':'차체 기준 (m)';
+$('waypoint-rule').textContent=data.rows_px?'이미지 왼쪽 위가 (0, 0)입니다. 아래·중간·위 기준 행에서 같은 도로 중심선을 따라 점을 고릅니다. 경로는 양방향이며 가려진 점은 제외합니다.':(data.waypoint_direction_mode==='heading_aligned'?'경로는 양방향입니다. 차체가 향한 방향에 맞춰 경로 진행 방향을 선택합니다.':'이전 규격: 경로 좌표의 저장 순서를 진행 방향으로 사용합니다.')+' 목표점은 차체에 가장 가까운 경로점에서 경로를 따라 이동한 지점입니다. 화면 안의 도로를 임의로 골라 찍는 방식은 아닙니다.';
+function show(){
+ const r=selected[index];if(!r){$('position').textContent='선택한 분할에 사진이 없습니다';return}
+ const token=++generation,l=r.labels,d=r.diagnostics||{};$('position').textContent=`${index+1} / ${selected.length}`;$('scene').textContent=r.scenario;$('identity').textContent=r.id+' · '+r.split+(r.motions?` · 현재 ${(r.motions[0][3]*100).toFixed(0)}cm/s, ${r.motions[0][4].toFixed(1)}rad/s`: '');$('original').href=r.image;
+ $('collision').replaceChildren();for(let i=0;i<data.directions.length;i++){const state=l.collision_valid[i]?data.states[l.collision[i]]:d.collision_exclusion_reason?.[i]?'학습 제외':'미주석';row($('collision'),[directionNames[i],state,explain(d.collision_geometry,d,i)]).children[1].className=state}
+ $('road').textContent=`선택 경로 (${data.route_id}): `+(l.road_visible_valid?(l.road_visible?'보임':'보이지 않음'):'미주석')+(d.visible_selected_route_pixels==null?'':` · 보이는 경로 ${d.visible_selected_route_pixels}px`);$('points').replaceChildren();
+ for(let i=0;i<3;i++)row($('points'),[data.rows_px?`${['근','중','원'][i]} · y=${data.rows_px[i]}px`:`경로 +${Math.round(data.lookahead_m[i]*100)}cm`,l.waypoint_visible_valid[i]?(reasonNames[d.waypoint_visibility_reason?.[i]]||(l.waypoint_visible[i]?'보임':'보이지 않음 · 상세 기록 없음')):(reasonNames[d.waypoint_visibility_reason?.[i]]||'미주석'),l.waypoint_valid[i]?l[data.coordinate_key||"waypoints_m"][i].map(v=>v.toFixed(3)).join(', '):'좌표 학습 제외']);
+ drawGeometry(d.collision_geometry);
+ const canvas=$('photo'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,224,224);const image=new Image();image.onload=()=>{if(token!==generation)return;ctx.drawImage(image,0,0,224,224);if($('cause-overlay').checked&&d.collision_geometry){const g=d.collision_geometry,ids=new Set(g.candidates.flatMap((a,i)=>l.collision[i]===1?(a.physical_sweep?.contacts??a.contacts).map(c=>c.object_index):[]));ctx.save();ctx.strokeStyle='#ff273f';ctx.lineWidth=1.5;for(const id of ids){const b=g.objects[id].visible_bbox_px;if(b)ctx.strokeRect(b[0],b[1],Math.max(2,b[2]-b[0]),Math.max(2,b[3]-b[1]))}ctx.restore()}if($('overlay').checked&&data.rows_px){ctx.save();ctx.strokeStyle='#ffffff99';ctx.setLineDash([3,3]);for(const y of data.rows_px){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(224,y);ctx.stroke()}ctx.restore()}if($('overlay').checked)for(let i=0;i<3;i++){const uv=r.pixels[i];if(!l.waypoint_valid[i]||!uv||!uv.every(Number.isFinite))continue;ctx.beginPath();ctx.arc(uv[0],uv[1],4,0,2*Math.PI);ctx.fillStyle=colors[i];ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#102030';ctx.stroke()}};image.src=r.image;
+}
+function filter(){selected=data.frames.filter(r=>(!$('split').value||r.split===$('split').value)&&(!data.motion||r.id.endsWith('/ego_'+$('ego').value)));index=0;show()}$('split').onchange=filter;$('ego').onchange=filter;$('prev').onclick=()=>{index=(index+selected.length-1)%selected.length;show()};$('next').onclick=()=>{index=(index+1)%selected.length;show()};$('overlay').onchange=show;$('cause-overlay').onchange=show;$('candidate').onchange=show;filter();
+</script></html>

@@ -1,0 +1,31 @@
+name: Offline PC checks
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pc:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [core, storage, track]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Install PC test dependencies
+        run: python -I -B scripts/setup_pc.py --test
+      - name: Run offline tests
+        run: .\.venv-pc\Scripts\python.exe -I -B scripts/verify_pc.py --suite ${{ matrix.suite }}

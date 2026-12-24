@@ -1,0 +1,3 @@
+# Separate training / parity environment. The reference environment uses the CUDA training lock.
+-r train-cu128.txt
+opencv-python-headless==4.10.0.84

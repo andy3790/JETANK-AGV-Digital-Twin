@@ -1,0 +1,12 @@
+{
+  "camera_version": "stock-camera-MEASURE-AND-VERSION",
+  "status": "unmeasured",
+  "intrinsics_status": "unmeasured",
+  "projection": "opencv_fisheye",
+  "width": 224, "height": 224,
+  "fx": 100.5040302218, "fy": 133.1352088652, "cx": 112.0, "cy": 112.0,
+  "distortion": [0.0, 0.0, 0.0, 0.0],
+  "body_from_camera_opencv": null,
+  "ground_z_m": 0.003,
+  "notes": "K/D above are photo/FOV estimates, not calibration. Supply measured 4x4 camera-to-body matrix: OpenCV camera right/down/forward -> body forward/left/up. Intrinsics must describe the exact 224x224 full-frame camera output."
+}

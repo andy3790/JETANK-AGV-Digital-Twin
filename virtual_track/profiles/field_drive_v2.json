@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "units": "W is one mat side; angles in radians; time in seconds",
+  "base": "field_drive.json",
+  "fit_clips": [
+    "b4eca967.1",
+    "b4eca967.2",
+    "42623d53 (0–5.55 s)"
+  ],
+  "scope": "Measured forward response at peak PWM 0.40 and left turns. Interpolate to the high-PWM field response by 0.65.",
+  "parameters": {
+    "speed_W_s": 0.18960371890810027,
+    "yaw_gain_rad_s": 0.6997714300941801,
+    "yaw_trim_rad_s": -0.01897211462187548,
+    "accel_tau_s": 0.15,
+    "brake_tau_s": 0.06857445119163734,
+    "yaw_tau_s": 0.15,
+    "low_forward": {
+      "peak_pwm": 0.4,
+      "fade_end_pwm": 0.65,
+      "speed_W_s": 0.22395933781317598,
+      "left_yaw_gain_rad_s": 0.773534244456818,
+      "left_turn_threshold": 0.06543088711272461
+    }
+  }
+}

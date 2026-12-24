@@ -1,0 +1,156 @@
+{
+  "status": "shared_appearance_fit_not_sensor_calibration",
+  "settings": {
+    "profile": "pjt8_photo_response_v2",
+    "center_blur_sigma_px": 0.28,
+    "edge_blur_sigma_px": 0.6,
+    "sharpen_amount": 0.1,
+    "tone_gamma": 1.0955636883480502,
+    "input_black_dn": 0.0,
+    "contrast": 1.0,
+    "black_level_dn": 28.0,
+    "exposure_ev": 0.0,
+    "white_balance_rgb": [
+      0.9493735026022304,
+      0.9297095596252348,
+      0.9402683098812282
+    ],
+    "vignette_strength": 0.26305991954529995,
+    "saturation": 1.313152313990103,
+    "read_noise_sigma_dn": 0.45,
+    "shot_noise_dn": 0.18,
+    "chroma_noise_sigma_dn": 0.18
+  },
+  "regions": [
+    {
+      "view": "green",
+      "region": "paper",
+      "sampled_pixels": 600,
+      "real_rgb_median": [
+        196.5,
+        192.0,
+        198.0
+      ],
+      "fitted_rgb_median": [
+        199.99797663760228,
+        194.78428032932172,
+        194.5875276924693
+      ],
+      "median_absolute_rgb_error_dn": 7.852269745326325
+    },
+    {
+      "view": "green",
+      "region": "track",
+      "sampled_pixels": 600,
+      "real_rgb_median": [
+        54.0,
+        59.0,
+        64.0
+      ],
+      "fitted_rgb_median": [
+        71.84752472637646,
+        71.74600659344135,
+        79.98000059263053
+      ],
+      "median_absolute_rgb_error_dn": 11.68743521579593
+    },
+    {
+      "view": "green",
+      "region": "green",
+      "sampled_pixels": 600,
+      "real_rgb_median": [
+        85.0,
+        161.0,
+        115.0
+      ],
+      "fitted_rgb_median": [
+        90.87173015363958,
+        166.0050570158465,
+        119.26722372885355
+      ],
+      "median_absolute_rgb_error_dn": 8.104070887450419
+    },
+    {
+      "view": "green",
+      "region": "carpet",
+      "sampled_pixels": 600,
+      "real_rgb_median": [
+        112.0,
+        109.0,
+        100.0
+      ],
+      "fitted_rgb_median": [
+        109.6413612112691,
+        106.88937273550847,
+        106.62278405580221
+      ],
+      "median_absolute_rgb_error_dn": 5.436737502965933
+    },
+    {
+      "view": "purple",
+      "region": "paper",
+      "sampled_pixels": 600,
+      "real_rgb_median": [
+        189.5,
+        188.0,
+        189.0
+      ],
+      "fitted_rgb_median": [
+        189.83476230305834,
+        185.39786423349904,
+        185.2532538065287
+      ],
+      "median_absolute_rgb_error_dn": 11.71537936990245
+    },
+    {
+      "view": "purple",
+      "region": "track",
+      "sampled_pixels": 600,
+      "real_rgb_median": [
+        79.0,
+        79.0,
+        83.0
+      ],
+      "fitted_rgb_median": [
+        57.730316300948516,
+        56.53240232001266,
+        60.918220913832045
+      ],
+      "median_absolute_rgb_error_dn": 18.428318504255813
+    },
+    {
+      "view": "purple",
+      "region": "purple",
+      "sampled_pixels": 600,
+      "real_rgb_median": [
+        89.0,
+        76.0,
+        132.0
+      ],
+      "fitted_rgb_median": [
+        87.62681504304072,
+        75.44791052377025,
+        131.78542598189992
+      ],
+      "median_absolute_rgb_error_dn": 5.253427311367524
+    },
+    {
+      "view": "purple",
+      "region": "carpet",
+      "sampled_pixels": 600,
+      "real_rgb_median": [
+        113.0,
+        105.0,
+        104.0
+      ],
+      "fitted_rgb_median": [
+        106.35525750534092,
+        103.88829150785124,
+        103.82562704939144
+      ],
+      "median_absolute_rgb_error_dn": 5.425734724582178
+    }
+  ],
+  "source_render": "calibration\\matched_v2_refined",
+  "limitations": "Fitting residuals on two manually aligned views. Not held-out accuracy or a sim-to-real driving score."
+}

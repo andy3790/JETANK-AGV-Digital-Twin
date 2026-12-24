@@ -1,0 +1,14 @@
+{
+  "target": "rpi",
+  "controller_root": "~/controller",
+  "python": "~/controller/.venv-pi/bin/python",
+  "store": "../.local/rpi-state",
+  "broker": "127.0.0.1",
+  "broker_port": 1883,
+  "agv_ip": "",
+  "video_port": 8089,
+  "panel_port": 8074,
+  "firebase": false,
+  "firebase_key": "",
+  "qwen_gguf": ""
+}

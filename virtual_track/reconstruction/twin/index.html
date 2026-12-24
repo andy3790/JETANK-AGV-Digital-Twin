@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JETANK · 관측 지도</title>
+<link href="/style.css" rel="stylesheet">
+</head>
+<body>
+<header><strong><span>◈</span> JETANK</strong><h1>관측 지도</h1><small id="renderer">렌더러 준비 중</small></header>
+<main>
+<section id="stage">
+<canvas id="map" aria-label="관측된 바닥과 추정 궤적"></canvas>
+<div class="toolbar"><button id="replay">▶ 기록 재생</button><button id="double">기록 수신 대역</button><button id="live">실시간 수신</button></div>
+<div id="zoom"><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button><button id="home">전체</button></div>
+<div id="empty">아직 관측한 바닥이 없습니다</div>
+<div id="legend"><span>━ 검은 선</span><span>━ 이동 추정</span><span>▱ 시야</span><span>▰ 구역 후보</span><span>┅ 예정</span><span>✕ 차단</span></div>
+</section>
+<aside>
+<h2>관측 상태 <b id="status"></b></h2>
+<div class="numbers"><div>관측 픽셀<strong id="count">0</strong></div><div>프레임<strong id="frame">—</strong></div><div>누락<strong id="gaps">0</strong></div></div>
+<div class="row"><img id="camera" hidden alt="현재 카메라"><div><p id="confidence"></p><p id="pose"></p><p id="control"></p></div></div>
+<dl><dt>작업</dt><dd id="run"></dd><dt>환경 / 지도</dt><dd id="scope"></dd><dt>임무</dt><dd id="mission"></dd><dt>마지막 확인</dt><dd id="confirmed"></dd></dl>
+<h2>방향 간선 <b id="source"></b></h2>
+<div id="edges"></div>
+<h2>목적지 <b id="connection"></b></h2>
+<div id="stops"></div>
+<p id="preview">확인된 정차점을 선택하세요.</p>
+<button id="send" disabled>RPi에 목적지 요청</button>
+<p id="result" role="status"></p>
+<small>승인과 출발은 RPi에서 별도로 진행합니다.</small>
+</aside>
+</main>
+<script type="module" src="/app.js"></script>
+</body></html>

@@ -1,0 +1,263 @@
+{
+  "schema_version": "jetank-multitask-v2",
+  "preprocess_version": "rgb224-full-frame-fisheye-v1",
+  "coordinate_version": "image-uv-pixels-fixed-rows-v1",
+  "label_version": "action-conditioned-visible-cause-pixel-road-v6",
+  "path_version": "outer-continuous-image-rows-200-140-80-v3",
+  "input": {
+    "width": 224,
+    "height": 224,
+    "color": "RGB",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "resize": "reject_non_224",
+    "lens": "retain_fisheye",
+    "mirror": false
+  },
+  "backbone": {
+    "name": "mobilenet_v2",
+    "width_mult": 1.0,
+    "weights": "IMAGENET1K_V2",
+    "features": [
+      1280,
+      7,
+      7
+    ]
+  },
+  "heads": {
+    "version": "spatial-conv32-fc128-action-mlp64-v3",
+    "channels": 32,
+    "hidden": 128
+  },
+  "directions": [
+    "left",
+    "straight",
+    "right"
+  ],
+  "states": [
+    "clear",
+    "blocked",
+    "unknown"
+  ],
+  "route_id": "outer",
+  "waypoint_rule": "seed at lowest available fixed row nearest image centre; follow the same projected route branch upward until image exit; mask occluded points",
+  "robot": {
+    "length_m": 0.26,
+    "width_m": 0.2,
+    "height_m": 0.11,
+    "clearance_margin_m": 0.025,
+    "status": "photo_estimate"
+  },
+  "paths": {
+    "distance_m": 0.3,
+    "turn_deg": 60.0,
+    "step_m": 0.01
+  },
+  "observability": {
+    "version": "visible-surface-and-new-ground-coverage-v1",
+    "grid_m": 0.015,
+    "min_ground_coverage": 0.98,
+    "depth_tolerance_m": 0.012,
+    "min_obstacle_pixels": 3
+  },
+  "thresholds": {
+    "status": "initial_unvalidated",
+    "clear_min": 0.8,
+    "blocked_max": 0.1,
+    "unknown_max": 0.1,
+    "waypoint_visible_min": 0.6,
+    "road_visible_min": 0.6
+  },
+  "training": {
+    "loss_weights": [
+      1.0,
+      1.0,
+      0.5,
+      0.5
+    ],
+    "head_lr": 0.001,
+    "joint_head_lr": 0.0001,
+    "joint_backbone_lr": 1e-05,
+    "coordinate_scale_px": 224
+  },
+  "waypoint_rows_px": [
+    200.5,
+    140.5,
+    80.5
+  ],
+  "pixel_control": {
+    "version": "image-offset-conditioned-motion-v2",
+    "status": "initial_unvalidated",
+    "point_weights": [
+      0.5,
+      0.3,
+      0.2
+    ],
+    "turn_threshold_normalized": 0.12,
+    "recovery_lateral_px": 35.0
+  },
+  "collision_label_source": "simulator-swept-visible-cause-v1",
+  "collision_geometry_rule": "physical-swept-body-v1",
+  "collision_resolution_m": 0.0001,
+  "motion": {
+    "version": "twist-response-v1",
+    "input_fields": [
+      "speed_mps",
+      "yaw_rate_rps",
+      "horizon_s",
+      "current_speed_mps",
+      "current_yaw_rate_rps"
+    ],
+    "normalization": [
+      0.2,
+      1.5,
+      2.0,
+      0.25,
+      2.5
+    ],
+    "time_constant_s": 0.15,
+    "status": "simulation_estimate",
+    "candidates": [
+      {
+        "id": "v080_w-800",
+        "v": 0.08,
+        "omega": -0.8,
+        "seconds": 1.5
+      },
+      {
+        "id": "v080_w-400",
+        "v": 0.08,
+        "omega": -0.4,
+        "seconds": 1.5
+      },
+      {
+        "id": "v080_w-200",
+        "v": 0.08,
+        "omega": -0.2,
+        "seconds": 1.5
+      },
+      {
+        "id": "v080_w+000",
+        "v": 0.08,
+        "omega": 0,
+        "seconds": 1.5
+      },
+      {
+        "id": "v080_w+200",
+        "v": 0.08,
+        "omega": 0.2,
+        "seconds": 1.5
+      },
+      {
+        "id": "v080_w+400",
+        "v": 0.08,
+        "omega": 0.4,
+        "seconds": 1.5
+      },
+      {
+        "id": "v080_w+800",
+        "v": 0.08,
+        "omega": 0.8,
+        "seconds": 1.5
+      },
+      {
+        "id": "v160_w-800",
+        "v": 0.16,
+        "omega": -0.8,
+        "seconds": 1.5
+      },
+      {
+        "id": "v160_w-400",
+        "v": 0.16,
+        "omega": -0.4,
+        "seconds": 1.5
+      },
+      {
+        "id": "v160_w+000",
+        "v": 0.16,
+        "omega": 0,
+        "seconds": 1.5
+      },
+      {
+        "id": "v160_w+400",
+        "v": 0.16,
+        "omega": 0.4,
+        "seconds": 1.5
+      },
+      {
+        "id": "v160_w+800",
+        "v": 0.16,
+        "omega": 0.8,
+        "seconds": 1.5
+      },
+      {
+        "id": "v000_w-800",
+        "v": 0,
+        "omega": -0.8,
+        "seconds": 1.5
+      },
+      {
+        "id": "v000_w-400",
+        "v": 0,
+        "omega": -0.4,
+        "seconds": 1.5
+      },
+      {
+        "id": "v000_w+400",
+        "v": 0,
+        "omega": 0.4,
+        "seconds": 1.5
+      },
+      {
+        "id": "v000_w+800",
+        "v": 0,
+        "omega": 0.8,
+        "seconds": 1.5
+      }
+    ],
+    "label_states": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.08,
+        0.0
+      ],
+      [
+        0.16,
+        0.0
+      ],
+      [
+        0.08,
+        0.6
+      ],
+      [
+        0.08,
+        -0.6
+      ]
+    ],
+    "control_period_s": 0.1,
+    "steering_gain_rps": 1.6,
+    "score_weights": {
+      "heading": 1.0,
+      "progress": 0.3,
+      "smoothness": 0.08,
+      "risk": 0.5
+    },
+    "pivot_min_offset": 0.2,
+    "supervision": {
+      "max_pivot_seconds": 2.0,
+      "max_pivot_angle_rad": 1.2,
+      "reset_after_forward_m": 0.15
+    }
+  }
+}

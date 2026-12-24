@@ -1,0 +1,9 @@
+{
+  "target": "jetson",
+  "agv_root": "~/PJT",
+  "container_root": "/mnt/robot",
+  "container": "jetbot_jupyter",
+  "broker": "",
+  "broker_port": 1883,
+  "video_port": 8089
+}

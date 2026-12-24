@@ -1,0 +1,15 @@
+# Future opt-in example, not installed/enabled by any package script.
+# Edit the user, directory and interpreter for the measured target environment.
+[Unit]
+Description=JETANK environment diagnostic (no motor commands)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+User=jetank
+WorkingDirectory=/home/jetank/project
+ExecStart=/home/jetank/project/.venv-jetson/bin/python /home/jetank/project/team_tools/run_jetank.py --mode probe
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

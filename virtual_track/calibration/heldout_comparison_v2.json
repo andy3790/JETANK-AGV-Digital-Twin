@@ -1,0 +1,84 @@
+{
+  "status": "additional_view_fixed_height_pitch_and_isp",
+  "views": [
+    {
+      "name": "yellow",
+      "real_reference": "dataset_xy_test/xy_070_049_a76186f4-d99f-11f1-86b3-00a5547a39c4.jpg",
+      "reference_sha256": "53b7d747b89f0c33627be638ab7e51532e9e769a43a40b7547beadd28a27f59d",
+      "marker_corner_rms_old_px": 23.40342290276016,
+      "marker_corner_rms_new_px": 3.3947843523678967,
+      "common_floor_roi_pixels": 16557,
+      "common_floor_roi_mae_old_dn": 24.890116969660365,
+      "common_floor_roi_mae_new_dn": 19.81770046908659,
+      "jpeg_contract_matches_real": true,
+      "regions": {
+        "paper": {
+          "pixels": 14067,
+          "real_median_rgb": [
+            173.0,
+            180.0,
+            192.0
+          ],
+          "previous_median_rgb": [
+            190.0,
+            189.0,
+            193.0
+          ],
+          "updated_median_rgb": [
+            205.0,
+            199.0,
+            197.0
+          ],
+          "previous_mae_dn": 18.28812113457027,
+          "updated_mae_dn": 19.93476457903841
+        },
+        "track": {
+          "pixels": 1663,
+          "real_median_rgb": [
+            63.0,
+            66.0,
+            77.0
+          ],
+          "previous_median_rgb": [
+            184.0,
+            179.0,
+            129.0
+          ],
+          "updated_median_rgb": [
+            82.0,
+            78.0,
+            81.0
+          ],
+          "previous_mae_dn": 86.33152936460212,
+          "updated_mae_dn": 24.488474644217277
+        },
+        "carpet": {
+          "pixels": 827,
+          "real_median_rgb": [
+            115.0,
+            108.0,
+            117.0
+          ],
+          "previous_median_rgb": [
+            120.0,
+            123.0,
+            128.0
+          ],
+          "updated_median_rgb": [
+            111.0,
+            109.0,
+            108.0
+          ],
+          "previous_mae_dn": 13.636436920596534,
+          "updated_mae_dn": 8.43409915356711
+        }
+      }
+    }
+  ],
+  "comparison": "Height, pitch, material and ISP kept fixed. XY/yaw fitted independently for old/new camera on three visible corners.",
+  "limitations": "One additional image with three manual corners. XY/yaw are fitted on these corners. Common floor ROI differences include geometry and lighting; not a driving evaluation.",
+  "mean_floor_roi_mae_old_dn": 24.890116969660365,
+  "mean_floor_roi_mae_new_dn": 19.81770046908659,
+  "corner_rms_old_px": 23.40342290276016,
+  "corner_rms_new_px": 3.3947843523678967
+}

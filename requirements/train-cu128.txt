@@ -1,0 +1,2 @@
+# Keep the original training lock independent from the viewer.
+-r ../requirements-train-cu128.lock.txt

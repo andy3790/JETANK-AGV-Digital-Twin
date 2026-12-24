@@ -1,0 +1,14 @@
+# Standalone configuration. Replace the private RPi address and local paths.
+listener 8883 192.168.50.5
+protocol mqtt
+allow_anonymous false
+require_certificate true
+use_identity_as_username true
+use_username_as_clientid true
+cafile /etc/mosquitto/jetank/ca.pem
+certfile /etc/mosquitto/jetank/broker.pem
+keyfile /etc/mosquitto/jetank/broker.key
+tls_version tlsv1.2
+acl_file /etc/mosquitto/jetank/jetank.acl
+persistence false
+max_packet_size 65536

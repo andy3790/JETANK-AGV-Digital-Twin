@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "units": "W is one mat side; angles in radians; time in seconds",
+  "fit_clips": [
+    "b4eca967.1",
+    "b4eca967.2"
+  ],
+  "scope": "forward PWM on the recorded mat; reverse and pivot use nominal response",
+  "parameters": {
+    "speed_W_s": 0.18960371890810027,
+    "yaw_gain_rad_s": 0.6997714300941801,
+    "yaw_trim_rad_s": -0.01897211462187548,
+    "accel_tau_s": 0.15,
+    "brake_tau_s": 0.06857445119163734,
+    "yaw_tau_s": 0.15
+  }
+}

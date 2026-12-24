@@ -1,0 +1,8 @@
+{
+  "measurement_status": "unmeasured",
+  "notes": "Replace with measured ground correspondences in body X forward/Y left metres. At least 6 non-collinear fit points and 4 independent check points. uv is on the exact 224x224 distorted output. Do not use these placeholder values as measurements.",
+  "points": [
+    {"split": "fit", "body_xy_m": [0.30, 0.10], "uv_px": [80, 170]},
+    {"split": "check", "body_xy_m": [0.35, -0.10], "uv_px": [140, 150]}
+  ]
+}

@@ -1,0 +1,5 @@
+# External inference process; Blender uses its own bundled Python.
+numpy==1.26.4
+onnxruntime==1.20.1
+pillow==11.1.0
+pytest==8.3.4

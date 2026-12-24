@@ -1,0 +1,29 @@
+user edge-AGV_01
+topic read jetank/v1/agv/AGV_01/cmd/control
+topic read jetank/v1/agv/AGV_01/cmd/manual
+topic read jetank/v1/agv/AGV_01/cmd/stop
+topic read jetank/v1/agv/AGV_01/link/echo
+topic read jetank/v1/agv/AGV_01/log/receipt
+topic write jetank/v1/agv/AGV_01/link/tick
+topic write jetank/v1/agv/AGV_01/status/availability
+topic write jetank/v1/agv/AGV_01/status/state
+topic write jetank/v1/agv/AGV_01/ack
+topic write jetank/v1/agv/AGV_01/telemetry
+topic write jetank/v1/agv/AGV_01/perception
+topic write jetank/v1/agv/AGV_01/event
+topic write jetank/v1/agv/AGV_01/log/batch
+
+user rpi-control-01
+topic write jetank/v1/agv/AGV_01/cmd/control
+topic write jetank/v1/agv/AGV_01/cmd/manual
+topic write jetank/v1/agv/AGV_01/cmd/stop
+topic write jetank/v1/agv/AGV_01/link/echo
+topic write jetank/v1/agv/AGV_01/log/receipt
+topic read jetank/v1/agv/AGV_01/link/tick
+topic read jetank/v1/agv/AGV_01/status/availability
+topic read jetank/v1/agv/AGV_01/status/state
+topic read jetank/v1/agv/AGV_01/ack
+topic read jetank/v1/agv/AGV_01/telemetry
+topic read jetank/v1/agv/AGV_01/perception
+topic read jetank/v1/agv/AGV_01/event
+topic read jetank/v1/agv/AGV_01/log/batch

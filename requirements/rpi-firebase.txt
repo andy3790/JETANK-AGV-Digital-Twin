@@ -1,0 +1,2 @@
+# Optional, in the Pi panel environment only.
+firebase-admin>=7,<8

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JETANK 관측 지도 재생</title>
+  <link rel="stylesheet" href="/viewer.css">
+  <script src="/viewer.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p class="product">JETANK</p>
+        <h1>관측 지도 재생</h1>
+      </div>
+      <p id="data-source" class="source" role="status">연결 중</p>
+    </header>
+    <div class="layout">
+      <figure class="monitor" aria-label="2D 관측 지도와 카메라 영상">
+        <img id="screen" width="838" height="638" alt="누적 지도, 원본 카메라 영상, 추적선 오버레이">
+        <figcaption>
+          <span><i class="fov"></i>현재 시야</span>
+          <span><i class="line"></i>도로 중심선</span>
+          <span><i class="trace"></i>궤적</span>
+          <span><i class="candidate"></i>표식 후보</span>
+        </figcaption>
+      </figure>
+      <aside aria-labelledby="status-title">
+        <h2 id="status-title">현재 프레임</h2>
+        <p id="mapping" class="mapping">첫 프레임 전</p>
+        <dl>
+          <div><dt>세션 / 프레임 ID</dt><dd id="frame-id">—</dd></div>
+          <div><dt>재생 경과</dt><dd id="elapsed">—</dd></div>
+          <div><dt>위치 신뢰도 / 출처</dt><dd id="confidence">—</dd></div>
+          <div><dt>관측 픽셀 / 현재 시야</dt><dd id="pixels">0 / 0</dd></div>
+          <div><dt>추적선 / 기록 표식</dt><dd id="observation">—</dd></div>
+          <div><dt>누락 및 중단 사유</dt><dd id="missing">—</dd></div>
+        </dl>
+      </aside>
+    </div>
+    <section class="transport" aria-label="재생 조작">
+      <div class="timeline">
+        <label for="seek">탐색</label>
+        <input id="seek" type="range" min="-1" max="-1" value="-1" disabled>
+        <output id="position" for="seek">0 / 0</output>
+      </div>
+      <div class="controls">
+        <button id="play" class="primary" disabled>재생</button>
+        <button id="previous" disabled>이전 프레임</button>
+        <button id="next" disabled>다음 프레임</button>
+        <label class="rate" for="rate">배속
+          <select id="rate">
+            <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option><option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </label>
+        <button id="reset" class="reset" disabled>초기화</button>
+      </div>
+      <p id="error" role="alert" hidden></p>
+    </section>
+  </main>
+</body>
+</html>

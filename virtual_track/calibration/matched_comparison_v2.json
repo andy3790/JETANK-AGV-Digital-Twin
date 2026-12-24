@@ -1,0 +1,197 @@
+{
+  "status": "matched_fitting_views_not_held_out_validation",
+  "views": [
+    {
+      "name": "green",
+      "real_reference": "dataset_xy_test/xy_027_049_eedf7e28-d99f-11f1-86b3-00a5547a39c4.jpg",
+      "reference_sha256": "7c81e0e9dd2bc04393aab89fa57cf8fd8a7f73ee790ea8fc33810a5759c5baea",
+      "marker_corner_rms_old_px": 13.715316316901744,
+      "marker_corner_rms_new_px": 2.3659173130528166,
+      "common_floor_roi_pixels": 27052,
+      "common_floor_roi_mae_old_dn": 25.69800138005816,
+      "common_floor_roi_mae_new_dn": 10.903309675193455,
+      "jpeg_contract_matches_real": true,
+      "regions": {
+        "paper": {
+          "pixels": 19825,
+          "real_median_rgb": [
+            196.0,
+            192.0,
+            197.0
+          ],
+          "previous_median_rgb": [
+            191.0,
+            190.0,
+            194.0
+          ],
+          "updated_median_rgb": [
+            200.0,
+            195.0,
+            194.0
+          ],
+          "previous_mae_dn": 15.956065573770491,
+          "updated_mae_dn": 11.577973938629677
+        },
+        "track": {
+          "pixels": 1365,
+          "real_median_rgb": [
+            54.0,
+            59.0,
+            64.0
+          ],
+          "previous_median_rgb": [
+            186.0,
+            186.0,
+            189.0
+          ],
+          "updated_median_rgb": [
+            72.0,
+            71.0,
+            80.0
+          ],
+          "previous_mae_dn": 109.92039072039071,
+          "updated_mae_dn": 13.894017094017094
+        },
+        "green": {
+          "pixels": 4169,
+          "real_median_rgb": [
+            85.0,
+            161.0,
+            115.0
+          ],
+          "previous_median_rgb": [
+            129.0,
+            175.0,
+            162.0
+          ],
+          "updated_median_rgb": [
+            91.0,
+            166.0,
+            119.0
+          ],
+          "previous_mae_dn": 45.036299672183574,
+          "updated_mae_dn": 8.454625409770529
+        },
+        "carpet": {
+          "pixels": 1693,
+          "real_median_rgb": [
+            112.0,
+            109.0,
+            101.0
+          ],
+          "previous_median_rgb": [
+            128.0,
+            131.0,
+            136.0
+          ],
+          "updated_median_rgb": [
+            109.0,
+            107.0,
+            107.0
+          ],
+          "previous_mae_dn": 24.25024611143926,
+          "updated_mae_dn": 6.62157905099429
+        }
+      }
+    },
+    {
+      "name": "purple",
+      "real_reference": "dataset_xy_test/xy_051_049_00e1f722-d9a0-11f1-86b3-00a5547a39c4.jpg",
+      "reference_sha256": "30f21646303aba241403a2796e9f180992caa987b413ac34a438c26046f51bd8",
+      "marker_corner_rms_old_px": 11.912499513048699,
+      "marker_corner_rms_new_px": 1.6249967872630144,
+      "common_floor_roi_pixels": 26794,
+      "common_floor_roi_mae_old_dn": 25.05386778134408,
+      "common_floor_roi_mae_new_dn": 11.832922793660272,
+      "jpeg_contract_matches_real": true,
+      "regions": {
+        "paper": {
+          "pixels": 21240,
+          "real_median_rgb": [
+            190.0,
+            188.0,
+            188.0
+          ],
+          "previous_median_rgb": [
+            190.0,
+            189.0,
+            194.0
+          ],
+          "updated_median_rgb": [
+            189.0,
+            185.0,
+            184.0
+          ],
+          "previous_mae_dn": 19.26928750784683,
+          "updated_mae_dn": 11.931151914626492
+        },
+        "track": {
+          "pixels": 1910,
+          "real_median_rgb": [
+            79.0,
+            79.0,
+            83.0
+          ],
+          "previous_median_rgb": [
+            73.0,
+            73.0,
+            80.0
+          ],
+          "updated_median_rgb": [
+            58.0,
+            57.0,
+            62.0
+          ],
+          "previous_mae_dn": 59.70715532286213,
+          "updated_mae_dn": 19.73071553228621
+        },
+        "purple": {
+          "pixels": 1474,
+          "real_median_rgb": [
+            89.0,
+            76.0,
+            132.0
+          ],
+          "previous_median_rgb": [
+            137.0,
+            114.0,
+            170.0
+          ],
+          "updated_median_rgb": [
+            88.0,
+            75.0,
+            131.0
+          ],
+          "previous_mae_dn": 57.16553595658073,
+          "updated_mae_dn": 5.821121664405246
+        },
+        "carpet": {
+          "pixels": 2170,
+          "real_median_rgb": [
+            113.0,
+            105.0,
+            104.0
+          ],
+          "previous_median_rgb": [
+            133.0,
+            135.0,
+            140.0
+          ],
+          "updated_median_rgb": [
+            106.0,
+            104.0,
+            104.0
+          ],
+          "previous_mae_dn": 29.35990783410138,
+          "updated_mae_dn": 8.003533026113672
+        }
+      }
+    }
+  ],
+  "comparison": "Old and new XY/yaw each fitted to the same manually selected marker corners. New height/pitch shared across two views.",
+  "limitations": "Common floor ROI pixel differences include geometry, texture and lighting mismatch. These are fitting-data diagnostics, not measured camera calibration or driving performance.",
+  "mean_floor_roi_mae_old_dn": 25.37593458070112,
+  "mean_floor_roi_mae_new_dn": 11.368116234426864,
+  "corner_rms_old_px": 12.845574068936287,
+  "corner_rms_new_px": 2.0295540508715426
+}

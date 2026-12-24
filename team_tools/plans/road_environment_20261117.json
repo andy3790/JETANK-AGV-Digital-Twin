@@ -1,0 +1,27 @@
+{
+  "seed": 2026111707,
+  "scenarios": ["straight_forward", "curve_forward", "recover_left", "recover_right", "curve_reverse", "lost"],
+  "lighting": {
+    "warm_shadow": {"ambient": 0.55, "ceiling": 0.38, "sun": 0.9, "fill": 0.28, "tint": [1.0, 0.66, 0.36], "sun_tint": [1.0, 0.83, 0.60], "sun_azimuth_offset_deg": 55, "sun_angle_deg": 4},
+    "cool_bright": {"ambient": 1.1, "ceiling": 1.55, "sun": 0.45, "fill": 1.4, "tint": [0.66, 0.83, 1.0], "sun_tint": [0.82, 0.91, 1.0]},
+    "dim_soft": {"ambient": 0.42, "ceiling": 0.24, "sun": 0.12, "fill": 0.45, "tint": [0.87, 0.93, 1.0], "sun_tint": [1.0, 0.87, 0.71]},
+    "neutral_led": {"ambient": 0.9, "ceiling": 1.3, "sun": 0.28, "fill": 0.88, "tint": [1.0, 0.96, 0.9], "sun_tint": [1.0, 0.95, 0.84]},
+    "mixed_backlight": {"ambient": 0.6, "ceiling": 0.5, "sun": 1.65, "fill": 0.55, "tint": [0.65, 0.8, 1.0], "sun_tint": [1.0, 0.69, 0.37], "sun_azimuth_offset_deg": 145, "sun_angle_deg": 3}
+  },
+  "floors": {
+    "tile": {"kind": "tile", "roughness": 0.34, "colors": [[0.35, 0.40, 0.44], [0.53, 0.55, 0.56]], "grout": [0.09, 0.11, 0.12]},
+    "rubber": {"kind": "rubber", "roughness": 0.91, "scale": 68, "colors": [[0.025, 0.033, 0.034], [0.17, 0.19, 0.18]]},
+    "concrete": {"kind": "concrete", "roughness": 0.76, "scale": 19, "colors": [[0.16, 0.16, 0.156], [0.45, 0.41, 0.36]]},
+    "wood": {"kind": "wood", "roughness": 0.38, "scale": 8, "colors": [[0.13, 0.058, 0.022], [0.55, 0.32, 0.15]]}
+  },
+  "profiles": [
+    {"name": "warm_carpet", "split": "train", "groups": 4, "lighting": "warm_shadow", "floor": null, "mat_tint": [1, 0.93, 0.82], "mat_roughness": 0.8},
+    {"name": "cool_tile", "split": "train", "groups": 4, "lighting": "cool_bright", "floor": "tile", "mat_tint": [0.83, 0.93, 1], "mat_roughness": 0.55},
+    {"name": "dim_rubber", "split": "train", "groups": 4, "lighting": "dim_soft", "floor": "rubber", "mat_tint": [0.84, 0.89, 0.94], "mat_roughness": 0.9},
+    {"name": "led_concrete", "split": "train", "groups": 4, "lighting": "neutral_led", "floor": "concrete", "mat_tint": [1, 0.97, 0.91], "mat_roughness": 0.67},
+    {"name": "warm_tile", "split": "val", "groups": 3, "lighting": "warm_shadow", "floor": "tile", "mat_tint": [0.89, 0.9, 0.84], "mat_roughness": 0.62},
+    {"name": "cool_rubber", "split": "val", "groups": 3, "lighting": "cool_bright", "floor": "rubber", "mat_tint": [0.88, 0.95, 0.9], "mat_roughness": 0.72},
+    {"name": "backlit_concrete", "split": "test", "groups": 4, "lighting": "mixed_backlight", "floor": "concrete", "mat_tint": [0.91, 0.94, 0.99], "mat_roughness": 0.58},
+    {"name": "cool_wood", "split": "test", "groups": 4, "lighting": "cool_bright", "floor": "wood", "mat_tint": [0.94, 0.9, 0.85], "mat_roughness": 0.48}
+  ]
+}

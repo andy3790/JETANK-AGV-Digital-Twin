@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JETANK · 작업 구역</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f7;font:15px/1.55 "Malgun Gothic",sans-serif;color:#192c43;word-break:keep-all}
+header,section,.row,.key,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{background:#132840;color:white;padding:18px max(5%,(100% - 1150px)/2)}
+strong{font-weight:800;letter-spacing:.06em}header span{color:#c0d1e8;margin-left:18px}#link{font-size:14px;color:#a6e8df}
+main{display:grid;grid-template-columns:1.7fr 1fr;max-width:1180px;margin:24px auto;gap:20px;padding:0 16px}
+article,aside>div{padding:22px;background:white;border:1px solid #d9e1eb;border-radius:16px;box-shadow:0 4px 12px #24385805}
+aside>div{margin-bottom:14px}h2{font-size:18px;margin:0}p{margin:8px 0;color:#53647b}small,.key{color:#5b7088;font-size:13px}
+#board{display:block;width:100%;height:min(60vh,575px);min-height:330px;margin:16px 0;background:#172330;border-radius:10px;touch-action:none;cursor:grab}
+.key{flex-wrap:wrap;justify-content:center;gap:18px}.key b{font-size:18px}.blue{color:#2661cf}.mint{color:#0ca896}.bad{color:#cb3349}
+#place{font-size:23px;font-weight:700;color:#114ea7;margin:16px 0}
+.row{border-top:1px solid #e9edf4;padding:10px 0}#choices{display:grid;gap:7px;margin:15px 0}
+button,a{font:inherit;font-weight:bold;border:1px solid #d1dbe9;background:white;border-radius:8px;padding:11px;color:#273f58;cursor:pointer}
+button.on{color:#1546aa;border-color:#2f65d3;background:#eaf1ff}
+#offer{background:#205bcc;color:white;border:0;width:100%;margin-top:4px}button:disabled,#offer:disabled{opacity:.48;cursor:default}
+#result{font-size:14px;min-height:23px}a{display:inline-block;text-decoration:none;font-size:13px}
+@media(max-width:800px){main{grid-template-columns:1fr}header span{display:none}#board{height:46vh}}
+</style>
+<header><div><strong>JETANK</strong><span>AGV 01　/　디지털 트윈</span></div><div id="link">제어기 연결 중</div></header>
+<main>
+<article>
+<section><h2>작업 구역</h2><small id="proof"></small></section>
+<canvas id="board" aria-label="카메라로 관측한 바닥과 AGV 위치"></canvas>
+<div class="key"><span>드래그 회전 · 휠 확대</span><span><b class="mint">━</b> 이동 추정</span><span id="detail">관측 대기</span><button id="reset">시점 초기화</button></div>
+</article>
+<aside>
+<div><section><h2 id="phase">수신 대기</h2><small id="mode"></small></section>
+<div id="place">위치 대기</div><div class="row">Qt 목적지<b id="goal">—</b></div>
+<div class="row">순항 PWM<b id="speed">—</b></div><div class="row">통행 제한<b id="blocked">—</b></div></div>
+<div><h2>목적지 제안</h2><p id="info">관측과 정차가 확인된 구역을 기다립니다.</p><div id="choices"></div>
+<button id="offer" disabled>RPi에 제안 보내기</button><p id="result" role="status"></p>
+<small>정차 중에는 RPi에서 승인 후 출발합니다. 주행 중에는 RPi에서 제안을 수락하면 목적지가 변경됩니다.</small></div>
+<div id="reader" hidden><section><h2>전방 영상 누적</h2><a href="/recording" target="_blank">관측 지도 열기 ↗</a></section><p>기존 주행 기록을 별도 화면에서 재생합니다.</p></div>
+</aside></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), put=(id,s)=>$(id).textContent=s;
+let m,s,selected=null,trail=[],epoch=null,posting=false,online=false,token=null;
+const board=$('board'),ctx=board.getContext('2d');
+let scan=null,photo=null,eye=null,turn=0,zoom=1,tilt=.72,down=null,hit=[];
+function draw(){
+ const w=board.clientWidth,h=board.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+ if(!w||!h)return;
+ if(board.width!==Math.round(w*dpr)||board.height!==Math.round(h*dpr)){
+  board.width=Math.round(w*dpr);board.height=Math.round(h*dpr)
+ }
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const label=(text,x,y,color='#deebfa',font=14)=>{
+  ctx.font='bold '+font+'px "Malgun Gothic",sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(text,x,y)
+ };
+ hit=[];
+ if(!scan||!photo){
+  label('전방 카메라 관측 대기',w/2,h/2-9,'white',18);
+  label('주행하면서 바닥과 작업 구역이 생성됩니다',w/2,h/2+20,'#a7b8cf',13);
+  put('detail','관측 대기');return;
+ }
+ const size=Math.min(w*.97,h*.96/tilt)*zoom;
+ const bearing=turn+(scan.direction==='cw'?Math.PI:0);
+ const pt=([u,v],z=0)=>[w/2+size*((u-.5)*Math.cos(bearing)-(v-.5)*Math.sin(bearing)),
+   h/2+size*tilt*((u-.5)*Math.sin(bearing)+(v-.5)*Math.cos(bearing))-z];
+ function line(points,color,lw=1,fill=null){
+   ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+   if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+   ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.stroke()
+ }
+ ctx.save();ctx.translate(w/2,h/2);ctx.scale(1,tilt);ctx.rotate(bearing);
+ ctx.drawImage(photo,-size/2,-size/2,size,size);ctx.restore();
+ line(scan.path.map(p=>pt(p)),'#49ffd5',2);
+ for(const zone of scan.zones){
+  const color=m.colors[zone.key],poly=zone.polygon;
+  poly.forEach((a,i)=>{const b=poly[(i+1)%poly.length];
+    line([pt(a),pt(b),pt(b,8),pt(a,8)],color,1,'#213349')});
+  line(poly.map(p=>pt(p,8)),selected===zone.key?'white':color,2,color+'55');
+  let [x,y]=pt(zone.center,12);
+  const [rx,ry]=pt(scan.point);
+  if(Math.abs(rx-x)<48&&Math.abs(ry-y)<45)y=ry+(ry<h-50?36:-49);
+  ctx.fillStyle='#0e243be0';ctx.fillRect(x-24,y-16,48,23);
+  const area=new Path2D();
+  poly.forEach((v,i)=>{const [a,b]=pt(v,8);if(i)area.lineTo(a,b);else area.moveTo(a,b)});
+  area.closePath();
+  label(m.labels[zone.key],x,y);hit.push([zone.key,x,y,area]);
+ }
+ const a=scan.yaw;
+ function body(x,y,z){return pt([scan.point[0]+(x*Math.cos(a)-y*Math.sin(a))/size,
+   scan.point[1]+(x*Math.sin(a)+y*Math.cos(a))/size],z)}
+ function box(x,y,dx,dy,z,color){
+  const points=[[x,y],[x+dx,y],[x+dx,y+dy],[x,y+dy]];
+  for(let i=z-7;i<=z;i++)line(points.map(p=>body(...p,i)),i===z?'#c8ddf4':'#122331',.9,i===z?color:'#203d58');
+ }
+ box(-16,-19,7,38,10,'#26364b');box(9,-19,7,38,10,'#26364b');
+ box(-10,-16,20,32,15,scan.stale||!online?'#8896aa':'#1263dc');
+ line([body(-6,1,16),body(0,-8,16),body(6,1,16)],'white',3);
+ if(eye)ctx.drawImage(eye,9,h-109,100,100);
+ label(!online||scan.stale?'마지막 관측':'전방 영상',59,eye?h-118:h-18);
+ const closure=scan.loop?.status;
+ put('detail',scan.frames+'장 · 작업 구역 '+scan.zones.length+'개 · '+(closure==='closed'?'루프 보정 완료':closure?'보정 보류':'지역 지도 '+(scan.lost+1)))
+}
+board.onpointerdown=e=>{down=[e.offsetX,e.offsetY,turn,tilt];board.setPointerCapture(e.pointerId)};
+board.onpointermove=e=>{if(down){turn=down[2]+(e.offsetX-down[0])*.009;tilt=Math.min(1,Math.max(.42,down[3]+(e.offsetY-down[1])*.003));draw()}};
+board.onpointerup=e=>{if(down&&Math.hypot(e.offsetX-down[0],e.offsetY-down[1])<6){
+ const matches=hit.map(([k,x,y,area])=>[k,Math.hypot(x-e.offsetX,y-e.offsetY),
+  ctx.isPointInPath(area,e.offsetX*board.width/board.clientWidth,e.offsetY*board.height/board.clientHeight)])
+  .filter(([k,d,inside])=>inside||d<29).sort((a,b)=>a[1]-b[1]);
+ if(matches.length)pick(matches[0][0])
+}down=null};
+board.onpointercancel=()=>down=null;
+board.onwheel=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));draw()};
+$('reset').onclick=()=>{turn=0;zoom=1;tilt=.72;draw()};
+window.addEventListener('resize',draw);
+async function rescan(){
+ try{
+  const next=await get('/scene');
+  if(!next){scan=photo=eye=null;return}
+  if(scan&&next.revision===scan.revision&&next.idx===scan.idx&&!!next.camera===!!scan.camera){scan=next;return}
+  const decode=async data=>{const img=new Image();img.src='data:image/jpeg;base64,'+data;await img.decode();return img};
+  [photo,eye]=await Promise.all([decode(next.texture),next.camera?decode(next.camera):null]);scan=next;
+ }catch{if(scan)scan.stale=true}
+ finally{if(m&&s)draw();setTimeout(rescan,270)}
+}
+function pick(k){
+ if(!online||!s.available.includes(k))return;
+ selected=k;token=s.offer;put('result',m.labels[k]+' 선택');display();
+}
+function display(){
+ put('link',!online?'제어기 연결 끊김':s.online?'RPi 연결  ·  AGV 상태 수신 중':'RPi 연결  ·  AGV 대기');
+ put('phase',online?s.phase:'마지막 수신 상태');put('mode',s.live?'현장 제어기':'기록 재생');
+ put('info',s.available?.length?'관측한 구역을 선택해 RPi에 제안하세요.':'제안 가능한 작업 구역 대기 중');
+ put('proof',((scan?.direction||s.direction)==='cw'?'시계 방향':'반시계 방향')+' · 전방 카메라');
+ put('place',online?s.location:'현재 위치 미확인');put('goal',m.labels[s.goal]||'—');
+ put('speed',s.speed?.toFixed(2)||'—');put('blocked',(s.blocked||[]).length+'곳');
+ $('offer').disabled=!online||posting||!selected||token!==s.offer||!s.available.includes(selected);
+ for(const btn of $('choices').children){
+  btn.hidden=s.live&&!(s.discovered||[]).includes(btn.dataset.goal);
+  btn.disabled=!online||!s.available.includes(btn.dataset.goal);
+  btn.className=selected===btn.dataset.goal?'on':'';
+ }
+ draw();
+}
+$('offer').onclick=async()=>{
+ if($('offer').disabled)return;
+ posting=true;display();
+ try{
+  const r=await fetch('/proposal',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({goal:selected,offer:token}),signal:AbortSignal.timeout(1600)});
+  put('result',r.status===202?'제안 접수 · 미승인':'상태가 변경되었습니다. 다시 선택하세요.');
+ }catch{put('result','수신 여부를 RPi에서 확인하세요.')}
+ finally{selected=token=null;posting=false;display()}
+};
+async function get(path){
+ const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(1200)});
+ if(!r.ok)throw Error();return r.json();
+}
+async function poll(){
+ try{
+  if(!m){
+   m=await get('/map');
+   put('proof','전방 카메라 · 바닥 누적');
+   for(const k of Object.keys(m.colors)){
+    const b=document.createElement('button');b.dataset.goal=k;
+    b.textContent=m.labels[k]+(k==='home'?' 복귀':'');b.onclick=()=>pick(k);$('choices').append(b);
+   }
+  }
+  const a=await get('/state');if(!a.phase)throw Error();
+  if(a.epoch!==epoch){epoch=a.epoch;trail=[];put('result','')}
+  if(!online||a.previous||!a.point){if(trail.at(-1)?.length)trail.push([])}
+  if(s?.pending&&!a.pending)put('result',a.goal===s.pending?'Qt 목적지 · '+m.labels[a.goal]:'제안 대기 종료');
+  s=a;online=s.panel;
+  if(token!==s.offer){token=selected=null}
+  if(online&&!s.previous&&s.point){
+   if(!trail.length)trail.push([]);
+   const p=trail.at(-1),old=p.at(-1);
+   if(!old||old[0]!==s.point[0]||old[1]!==s.point[1])p.push(s.point);
+   if(p.length>600)p.shift();if(trail.length>10)trail.shift();
+  }
+  if(s.pending)put('result',m.labels[s.pending]+' 제안 대기 · 미승인');
+  else if(!online||!s.available.length)put('result',online?'제어기 상태 확인 · 제안 잠김':'제어기 연결 대기');
+  else if(!s.online&&!selected&&!posting)put('result','미리보기 전용 · 연결 시 다시 제안하세요.');
+  else if(!selected&&!posting&&!token&&$('result').textContent.includes('잠김'))put('result','');
+  $('reader').hidden=!s.recording;
+ }catch{online=false;selected=token=null;put('link','제어기 연결 끊김')}
+ finally{if(s)display();setTimeout(poll,250)}
+}
+poll();rescan();
+</script></html>

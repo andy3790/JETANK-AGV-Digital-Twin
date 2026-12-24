@@ -1,0 +1,7 @@
+{
+  "target": "pc",
+  "preview_data": "../demo/sample_data",
+  "recordings": "../demo/sample_data",
+  "three_dir": "",
+  "port": 8095
+}

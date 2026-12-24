@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "seed": 2026111697,
+  "groups": 20,
+  "scenarios": [
+    "straight_forward", "straight_reverse", "curve_forward", "curve_reverse",
+    "recover_left", "recover_right", "heading_left", "heading_right",
+    "occlude_near", "occlude_mid", "occlude_far", "roadside_decoy", "lost"
+  ],
+  "camera_height_jitter_m": 0.006,
+  "camera_pitch_jitter_deg": 3.0,
+  "illumination_gain_range": [0.85, 1.15],
+  "cycles_samples": 8
+}

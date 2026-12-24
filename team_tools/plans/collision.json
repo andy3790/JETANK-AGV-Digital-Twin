@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "purpose": "training",
+  "simulator_config": "../virtual_track/config.json",
+  "route_id": "outer",
+  "count": 96,
+  "seed": 20261201,
+  "timeout_minutes": 240,
+  "scenarios": ["obstacle", "on_track", "heading_error", "black_distractor"],
+  "note": "Independent collision collection. Keep a separate held-out seed/scene suite. Physical camera/robot parameters remain estimates."
+}

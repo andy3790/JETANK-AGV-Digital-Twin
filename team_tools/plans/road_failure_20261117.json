@@ -1,0 +1,14 @@
+{
+  "seed": 20261117,
+  "sessions": 16,
+  "variants": [
+    {"case": "follow_corner", "episode": "on_track", "steps": [2, 6, 7, 9, 24], "visibility": "partial"},
+    {"case": "follow_corner", "episode": "on_track", "steps": [2, 6, 7, 9, 24], "visibility": "some"},
+    {"case": "right_recovery", "episode": "right_departure", "steps": [0, 5, 10, 14, 23], "visibility": "some", "off_track": true},
+    {"case": "right_recovery", "episode": "right_departure", "steps": [0, 5, 10, 14, 23], "visibility": "partial", "off_track": true},
+    {"case": "left_rejoin", "episode": "left_departure", "steps": [7, 25, 40, 48, 55, 80], "visibility": "some"},
+    {"case": "heading_exit", "episode": "heading_error", "steps": [5, 10, 20, 37, 59], "visibility": "some"},
+    {"case": "reverse_curve", "episode": "reverse", "steps": [100, 140, 150, 166, 220], "visibility": "some"},
+    {"case": "edge_no_target", "episode": "right_departure", "steps": [6, 10, 14, 23], "visibility": "none", "off_track": true}
+  ]
+}

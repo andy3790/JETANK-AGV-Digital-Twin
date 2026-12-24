@@ -1,0 +1,52 @@
+{
+  "source": "drive-download-20261113T043451Z-1-001\\20261113_133233.jpg",
+  "texture_resolution": [
+    1536,
+    1536
+  ],
+  "mat_transform": "photo corner homography; broad quadratic illumination removal; retained folds/printing",
+  "replaced_bag_uv_region": {
+    "u": [
+      0.91,
+      1.0
+    ],
+    "v": [
+      0,
+      0.2
+    ]
+  },
+  "carpet_source_roi_original_px": [
+    3000,
+    1200,
+    3720,
+    2080
+  ],
+  "carpet_tiling": "mirrored 2x2 crop; physical repeat 0.72 m",
+  "semantic_policy": "dark ink within manually traced track corridors; colour blocks/logo class 3; floor class 0",
+  "track_fraction": 0.06787660386827257,
+  "material_corrections": {
+    "status": "appearance_adjustment_conditional_on_lighting_and_camera_response",
+    "reference": "calibration/appearance_fit_v2.json",
+    "description": "Static phone-to-Jetank material corrections. Only green/purple have matched reference regions; other inks retain phone chroma.",
+    "patches": {
+      "green": {
+        "linear_rgb_multiplier": [
+          0.7,
+          0.98,
+          0.8
+        ],
+        "texture_contrast": 0.35
+      },
+      "purple": {
+        "linear_rgb_multiplier": [
+          1.37,
+          1.8,
+          1.0
+        ],
+        "texture_contrast": 0.35
+      }
+    }
+  },
+  "path_refinement": "manual route normal intersections with photo ink; junction identity retained",
+  "limitations": "Photographic texture retains some shading. Bump is visual only; ground remains planar."
+}

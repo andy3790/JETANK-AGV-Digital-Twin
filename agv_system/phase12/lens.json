@@ -1,0 +1,7 @@
+{
+  "projection": "opencv_fisheye",
+  "intrinsics_reference_size": [224, 224],
+  "intrinsics_px": [127.609241, 169.040813, 112.0, 112.0],
+  "fisheye_coefficients": [0.054836604125, 0.024603613115, -0.005772666527, 0.012781965537],
+  "calibration_status": "phase12_effective_field_fit_224"
+}

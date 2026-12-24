@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "purpose": "training",
+  "simulator_config": "../virtual_track/config.json",
+  "route_id": "outer",
+  "count": 96,
+  "seed": 20261202,
+  "timeout_minutes": 240,
+  "scenarios": ["on_track", "left_departure", "right_departure", "heading_error", "reverse", "lost"],
+  "note": "Independent road collection. Follow visible pixel rows in either direction; never expose occluded targets."
+}

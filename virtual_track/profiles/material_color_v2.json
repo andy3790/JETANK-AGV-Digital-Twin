@@ -1,0 +1,9 @@
+{
+  "status": "appearance_adjustment_conditional_on_lighting_and_camera_response",
+  "reference": "calibration/appearance_fit_v2.json",
+  "description": "Static phone-to-Jetank material corrections. Only green/purple have matched reference regions; other inks retain phone chroma.",
+  "patches": {
+    "green": {"linear_rgb_multiplier": [0.70, 0.98, 0.80], "texture_contrast": 0.35},
+    "purple": {"linear_rgb_multiplier": [1.37, 1.80, 1.0], "texture_contrast": 0.35}
+  }
+}

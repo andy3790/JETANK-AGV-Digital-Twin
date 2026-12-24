@@ -1,0 +1,394 @@
+diff --git a/FIELD_TEST.md b/FIELD_TEST.md
+index 25ccf99..9ea38bf 100644
+--- a/FIELD_TEST.md
++++ b/FIELD_TEST.md
+@@ -78,3 +78,13 @@ python field_trials.py field_trials_reviewed.json @fieldLogs --review field_obse
+ ```
+ 
+ 물리 시험은 시작 시 길이 보이고, 사람 개입 없이 한 바퀴를 확인한 시도를 통과로 셉니다. 같은 PWM·환경·시작 자세·엔진 해시로 비교해 완주, 랩타임, 이동 명령 변화량 P95, 바퀴당 불필요한 정지, 차체 중심 오차의 평균과 P95를 검토합니다. 측정이 없으면 값은 `null`입니다. 환경별 시험 목표는 보이는 목표점 평균 오차 13px 미만이고, 최초 매트 보호 한도는 고정 3차 시험 결과에 1px를 더한 값입니다. 완주 실패나 13px 이상이 나온 환경에는 검증·시험과 별도의 새 학습 주행을 추가합니다.
++
++## 차체 중심 조향 시험
++
++실차 적용 여부는 최초 매트 시뮬레이션 결과표에서 확인합니다. 시험 모드를 선택할 때는 해당 엔진과 같은 폴더의 `centered_calibration.json`을 읽습니다. `source`는 `measured`, `model_onnx_sha256`은 선택한 엔진 기준 파일의 해시입니다. `camera`에는 224×224 입력의 `width,height,fx,fy,cx,cy,distortion`(fisheye 계수 4개), 미터 단위 `ground_z_m`, OpenCV 축을 차체 좌표(앞·왼쪽·위)로 옮기는 실측 4×4 `body_from_camera_opencv`를 기록합니다. `drive`에는 직진·원호 시험에서 구한 `effective_track_separation_m,max_track_speed_m_s,motor_deadband,time_constant_s,left_gain,right_gain`을 기록합니다.
++
++현재 프레임과 최근 도로 관측을 전송 PWM으로 차체 좌표계에 옮겨 100mm 앞의 경로 중심을 추종합니다. 실제 속도·자세는 별도 센서 측정이 필요합니다. 비교할 운전자는 같은 엔진으로 PWM 0.39 고정, 세 시작 위치에서 길이 보이는 것을 확인하고 정·역방향을 따로 기록해 각 조건 3회 시험합니다. 다음 순서로 비교합니다.
++
++1. 주행 전 시작 위치와 방향을 지정하고 랩 시작·완주·개입 시점을 표시합니다.
++2. 고정 상부 카메라에서 바닥 기준점 4개와 검은 선 중앙을 기록합니다. 차체 중앙의 표식이 높이 올라와 있다면 표식 높이에서 바닥 좌표를 알고 있는 점 4개의 `marker_plane_calibration_uv_cm`을 추가합니다. 바닥으로 투영한 중심 픽셀을 직접 입력할 수도 있습니다.
++3. `field_trials.py`의 `centered_comparisons`에서 동일 엔진·위치·방향끼리 대조하고 각 주행의 실제 완주와 평균 10mm·P95 20mm를 확인합니다.
+diff --git a/field_trials.py b/field_trials.py
+index 2d7a837..4d80c01 100644
+--- a/field_trials.py
++++ b/field_trials.py
+@@ -8,24 +8,30 @@ from field_data import GROUPS
+ from replay_drive import read_log, smoothness, changes
+ 
+ 
+-def overhead_errors(review, first, last):
+-    if not review or not review.get("samples") or first is None or last is None:
+-        return []
+-    # Four corresponding points on the flat floor remove camera perspective.
++def homography(pairs):
+     A, b = [], []
+-    for (u,v),(x,y) in review["calibration_uv_cm"]:
++    for (u,v),(x,y) in pairs:
+         A.extend(([u,v,1,0,0,0,-x*u,-x*v],[0,0,0,u,v,1,-y*u,-y*v]))
+         b.extend((x,y))
+     if len(b)!=8 or not np.isfinite(A).all() or not np.isfinite(b).all():
+-        raise ValueError("Four finite overhead floor calibration pairs are required")
+-    h = np.append(np.linalg.solve(A,b),1.).reshape(3,3)
+-    def ground(pixels):
+-        uv = np.asarray(pixels,dtype=float)
+-        projected = np.column_stack((uv,np.ones(len(uv)))) @ h.T
+-        if not np.isfinite(projected).all() or np.any(np.abs(projected[:,2])<1e-9):
+-            raise ValueError("Invalid overhead pixel coordinate")
+-        return projected[:,:2]/projected[:,2,None]
+-    line = ground(review["closed_centerline_uv"])
++        raise ValueError("Four finite overhead calibration pairs are required")
++    return np.append(np.linalg.solve(A,b),1.).reshape(3,3)
++
++
++def plane_coordinates(pixels, h):
++    uv = np.asarray(pixels,dtype=float)
++    projected = np.column_stack((uv,np.ones(len(uv)))) @ h.T
++    if not np.isfinite(projected).all() or np.any(np.abs(projected[:,2])<1e-9):
++        raise ValueError("Invalid overhead pixel coordinate")
++    return projected[:,:2]/projected[:,2,None]
++
++
++def overhead_errors(review, first, last):
++    if not review or not review.get("samples") or first is None or last is None:
++        return []
++    floor = homography(review["calibration_uv_cm"])
++    marker = homography(review["marker_plane_calibration_uv_cm"]) if review.get("marker_plane_calibration_uv_cm") else floor
++    line = plane_coordinates(review["closed_centerline_uv"],floor)
+     if len(line)<3:
+         raise ValueError("Trace the closed road centerline with at least three points")
+     step = np.roll(line,-1,axis=0)-line
+@@ -37,7 +43,7 @@ def overhead_errors(review, first, last):
+     if not samples:
+         return []
+     errors = []
+-    for point,sample in zip(ground([s["body_center_uv"] for s in samples]),samples):
++    for point,sample in zip(plane_coordinates([s["body_center_uv"] for s in samples],marker),samples):
+         d = point-line
+         frac = np.clip(np.sum(step*d,axis=1)/np.where(valid,length2,1),0,1)
+         dist = np.linalg.norm(d-frac[:,None]*step,axis=1)
+@@ -90,8 +96,8 @@ def trial(rows, review):
+         engine_file = next((f["name"] for f in h.get("files",[]) if f["name"].endswith(".engine")),None)
+     original = engine_file == "road_fp32.engine"
+     variant = ("baseline" if original else "unmatched") if controller=="legacy" else (
+-              ("control" if original else "control_model") if controller=="smooth" else "unknown")
+-    return dict(run_id=h["run_id"],variant=variant,floor=area.get("floor"),lighting=area.get("lighting"),start_pose=h.get("start_pose"),
++              ("control" if original else "control_model") if controller=="smooth" else ("centered" if controller=="centered" else "unknown"))
++    return dict(run_id=h["run_id"],variant=variant,controller=controller,direction=h.get("direction"),floor=area.get("floor"),lighting=area.get("lighting"),start_pose=h.get("start_pose"),
+                 model_checkpoint_sha256=h.get("model_checkpoint_sha256"),
+                 model_sha256=next((f.get("sha256") for f in h.get("files",[]) if f["name"]==engine_file),None),
+                 fixed_pwm_039=bool(within) and all(abs(r["slider_pwm"]-.39)<1e-7 for r in within),
+@@ -166,7 +172,22 @@ def summarize(logs, review, model_review=None):
+                     merged = verdict["control_model"]
+             comparisons.append(dict(floor=floor,lighting=light,start_pose=pose,groups=groups,
+                                     physical_review=verdict,combined_model_review=merged))
+-    return dict(trials=trials,comparisons=comparisons)
++    center_comparisons=[]
++    keys={(t["floor"],t["lighting"],t["start_pose"],t["direction"],t["model_sha256"])
++          for t in trials if t["controller"]=="centered" and t["direction"] and t["model_sha256"]}
++    for floor,light,pose,direction,model in sorted(keys):
++        paired=[t for t in trials if (t["floor"],t["lighting"],t["start_pose"],t["direction"],t["model_sha256"])==
++                (floor,light,pose,direction,model) and t["fixed_pwm_039"] and t["started_with_visible_road"]
++                and t["passed"] is not None]
++        groups={k:[t for t in paired if t["controller"]==k] for k in ("smooth","centered")}
++        adequate=all(len(runs)>=3 for runs in groups.values())
++        closed=adequate and all(t["passed"] for t in groups["centered"])
++        lower=closed and all(t["mean_center_cm"] is not None and t["p95_center_cm"] is not None
++                             and t["mean_center_cm"]<=1.0 and t["p95_center_cm"]<=2.0 for t in groups["centered"])
++        center_comparisons.append(dict(floor=floor,lighting=light,start_pose=pose,direction=direction,engine_sha256=model,
++                                       runs={k:[t["run_id"] for t in seq] for k,seq in groups.items()},
++                                       matched_repeats=adequate,centered_all_laps=closed,centered_10_20_mm=lower))
++    return dict(trials=trials,comparisons=comparisons,centered_comparisons=center_comparisons)
+ 
+ 
+ if __name__=="__main__":
+diff --git a/road_control.py b/road_control.py
+index 30e046b..e6527e3 100644
+--- a/road_control.py
++++ b/road_control.py
+@@ -15,7 +15,9 @@ with ZipFile(str(POLICY_ARCHIVE)) as archive:
+ if str(POLICY_ARCHIVE) not in sys.path:
+     sys.path.insert(0, str(POLICY_ARCHIVE))
+ from jetank_road_policy.controller import select_motion
+-from jetank_road_policy.drive_model import velocity_commands
++from jetank_road_policy.drive_model import integrate, velocity_commands
++from jetank_road_policy.centered import CenterPolicy
++from jetank_road_policy.camera import pixels_to_ground
+ from jetank_road_policy.motion import candidates
+ 
+ 
+@@ -96,15 +98,46 @@ def track_command(points, scores, road, speed=DEFAULT_SPEED, policy=None, now=No
+     return (policy if policy is not None else RoadPolicy()).select(points, scores >= VISIBLE, speed, now)
+ 
+ 
++def measured_profile(path, reference):
++    """Use the calibration of the mounted camera, drive and selected engine."""
++    profile = json.loads(Path(path).read_text(encoding="utf-8-sig"))
++    if profile.get("source") != "measured" or not reference.get("onnx_sha256") or profile.get("model_onnx_sha256") != reference["onnx_sha256"]:
++        raise ValueError("실측 보정 파일과 선택한 엔진의 ONNX 해시를 확인하세요.")
++    cam, drive = profile["camera"], profile["drive"]
++    if cam.get("width") != 224 or cam.get("height") != 224 or len(cam.get("distortion", [])) != 4:
++        raise ValueError("224x224 fisheye camera calibration required")
++    vals = [cam[k] for k in ("fx","fy","cx","cy","ground_z_m")] + list(cam["distortion"])
++    if not np.isfinite(vals).all() or min(cam["fx"],cam["fy"]) <= 0:
++        raise ValueError("Invalid camera calibration")
++    ground = pixels_to_ground([[cam["cx"],row] for row in ROWS],cam)
++    if not np.isfinite(ground).all() or np.any(ground[:,0] <= 0):
++        raise ValueError("All central rows must intersect the forward ground")
++    positive = [drive[k] for k in ("max_track_speed_m_s","effective_track_separation_m",
++                                     "left_gain","right_gain","time_constant_s")]
++    if not np.isfinite(positive).all() or min(positive) <= 0 or not 0 <= drive["motor_deadband"] < 1:
++        raise ValueError("Invalid measured drive response")
++    return profile
++
++
+ class FieldController:
+     """Keep safety stops immediate. Shape only forward commands for visible, fresh frames."""
+     settings = dict(reacquire_s=0.20, slew_pwm_per_s=2.0, sharp_curve_scale=0.70, near_only_scale=0.65)
+ 
+-    def __init__(self, mode="smooth"):
+-        if mode not in ("legacy", "smooth"):
++    def __init__(self, mode="smooth", calibration=None, lookahead=.10, curve_scale=.70):
++        if mode not in ("legacy", "smooth", "ground", "centered"):
+             raise ValueError("Unknown controller: " + str(mode))
+         self.mode = mode
+-        self.policy = RoadPolicy()
++        self.centered = mode in ("ground", "centered")
++        if self.centered:
++            if not calibration:
++                raise ValueError("Camera and drive calibration required for chassis tracking")
++            self.policy = CenterPolicy(calibration["camera"], calibration["drive"], integrate, velocity_commands,
++                                       lookahead, curve_scale, history=mode=="centered",
++                                       edge_band=calibration.get("edge_band",(.93,.988)),
++                                       entry_margin=calibration.get("entry_margin",.020),
++                                       edge_lead_s=calibration.get("edge_lead_s",0.))
++        else:
++            self.policy = RoadPolicy()
+         self.stop("startup")
+ 
+     def stop(self, cause):
+@@ -131,12 +164,19 @@ class FieldController:
+         self.deadline = min(captured + MAX_AGE, now + LEASE)
+         if self.valid_since is None:
+             self.valid_since = now
+-        if self.mode == "smooth" and now - self.valid_since < self.settings["reacquire_s"]:
++        if self.mode != "legacy" and now - self.valid_since < self.settings["reacquire_s"]:
+             self.cause = "reacquire"
+             return None, "도로와 가까운 점의 연속 가시성 확인 중"
+ 
+         valid = scores >= VISIBLE
+-        pwm, reason = self.policy.select(points, valid, speed, now)
++        if self.centered:
++            try:
++                pwm, reason = self.policy.select(points, scores, valid, speed, now)
++            except ValueError:
++                self.stop("invalid_ground_waypoints")
++                return None, "차체 앞쪽 도로 좌표를 사용할 수 없습니다."
++        else:
++            pwm, reason = self.policy.select(points, valid, speed, now)
+         if pwm is None:
+             self.stop("policy_stop")
+             return None, reason
+@@ -146,11 +186,15 @@ class FieldController:
+             self.target = self.last_pwm = pwm
+             return pwm, reason
+ 
+-        yaw = abs(self.policy.choice["yaw_rate_rps"])
+-        self.scale -= (1. - self.settings["sharp_curve_scale"]) * min(1., yaw / 0.8)
+-        if not any(valid[1:]):
+-            self.scale = min(self.scale, self.settings["near_only_scale"])
+-        self.target = tuple(v * self.scale for v in pwm)
++        if self.centered:
++            self.scale = self.policy.choice["curve_scale"]
++            self.target = pwm
++        else:
++            yaw = abs(self.policy.choice["yaw_rate_rps"])
++            self.scale -= (1. - self.settings["sharp_curve_scale"]) * min(1., yaw / 0.8)
++            if not any(valid[1:]):
++                self.scale = min(self.scale, self.settings["near_only_scale"])
++            self.target = tuple(v * self.scale for v in pwm)
+         delta = tuple(target - old for target, old in zip(self.target, self.last_pwm))
+         largest = max(abs(d) for d in delta)
+         fraction = min(1., dt * self.settings["slew_pwm_per_s"] / largest) if largest else 1.
+@@ -159,4 +203,6 @@ class FieldController:
+         pair = tuple(max(0., old + fraction * d) for old, d in zip(self.last_pwm, delta))
+         down = min(1., cap / max(pair)) if max(pair) else 1.
+         self.last_pwm = tuple(v * down for v in pair)
++        if self.centered:
++            self.policy.record_applied(self.last_pwm)
+         return self.last_pwm, reason
+diff --git a/road_lab.py b/road_lab.py
+index 538ecc6..748257b 100644
+--- a/road_lab.py
++++ b/road_lab.py
+@@ -17,6 +17,7 @@ import weakref
+ 
+ import numpy as np
+ 
++from road_control import measured_profile
+ from road_clips import WINDOW_S
+ from road_log import DriveLog, motor_reporter
+ from road_control import (CONTRACT, DEFAULT_SPEED, LEASE, MAX_AGE, MAX_OUTER_BOOST, MAX_PWM,
+@@ -287,10 +288,11 @@ class RoadPanel:
+         self.stop_button = widgets.Button(description="정지", button_style="danger")
+         self.log_toggle = widgets.Checkbox(value=True, description="주행 로그 저장")
+         self.clip_toggle = widgets.Checkbox(value=True, description="이벤트 원본 영상")
+-        self.controller = widgets.Dropdown(description="조향", options=[("개선", "smooth"), ("기존", "legacy")])
++        self.controller = widgets.Dropdown(description="조향", options=[("개선", "smooth"), ("기존", "legacy"), ("차체 중심 (시험)", "centered")])
+         self.floor = widgets.Dropdown(description="바닥", options=[("최초 매트", "original_mat"), ("짙은 보라", "dark_purple")])
+         self.light = widgets.Dropdown(description="조명", options=[("일반", "normal"), ("밝은 직하", "bright_direct")])
+         self.split = widgets.Dropdown(description="데이터 용도", options=[("학습", "train"), ("검증", "val"), ("시험", "test")])
++        self.direction = widgets.Dropdown(description="방향", options=[("정방향","forward"),("역방향","reverse")])
+         self.start_pose = widgets.Text(description="시작 위치", value="start_A")
+         self.section = widgets.Text(description="통과 구간", value="")
+         self.start_visible = widgets.Checkbox(value=False, description="출발 시 길 보임 확인")
+@@ -316,7 +318,7 @@ class RoadPanel:
+         self.pulse = PeriodicCallback(self._ping_browser, 500)
+         self.view = widgets.VBox([widgets.HBox([self.preview_button, self.drive_button, self.stop_button]),
+                                  widgets.HBox([self.controller, self.speed]), widgets.HBox([self.floor, self.light]),
+-                                 widgets.HBox([self.start_pose, self.start_visible]), self.section,
++                                 widgets.HBox([self.start_pose, self.direction, self.start_visible]), self.section,
+                                  widgets.HBox([self.log_toggle, self.clip_toggle, self.split]), widgets.HBox(self.mark_buttons),
+                                  self.log_info, self.status,
+                                  self.image, self.ping, self.echo])
+@@ -361,13 +363,18 @@ class RoadPanel:
+                               segment_start_slider_pwm=self.speed.value, max_age_s=MAX_AGE, lease_s=LEASE,
+                               browser_timeout_s=BROWSER_TIMEOUT, controller=self.controller.value,
+                               controller_settings=FieldController.settings, capture_clips=self.clip_toggle.value,
+-                              start_pose=self.start_pose.value.strip(), start_visible=self.start_visible.value, session_split=self.split.value,
++                              start_pose=self.start_pose.value.strip(), direction=self.direction.value, start_visible=self.start_visible.value, session_split=self.split.value,
+                               model_file=self.engine.name, environment=self._context(),
+                               model_checkpoint_sha256=self.model_reference.get("checkpoint_sha256"),
+                               model_onnx_sha256=self.model_reference.get("onnx_sha256"))
+                 source = Path(__file__).resolve()
+                 files = (self.engine, POLICY_ARCHIVE, source, source.with_name("road_log.py"),
+                          source.with_name("road_control.py"), source.with_name("road_clips.py"))
++                if self.controller.value == "centered" and mode == "drive":
++                    profile_path = self.engine.parent / "centered_calibration.json"
++                    if profile_path.is_file():
++                        files += (profile_path,)
++                    header["centered_settings"] = dict(lookahead_m=.10, curve_scale=.70, edge_band=[.93,.988], entry_margin_m=.020)
+                 if self.model_reference:
+                     files += (self.engine.with_suffix(".reference.json"),)
+                 self._log = self._last_log = DriveLog(self.engine.parent / "logs", header, files, self._log_notice)
+@@ -407,7 +414,7 @@ class RoadPanel:
+         token = threading.Event()
+         self.cancel = token
+         self.stop_time = None
+-        self.split.disabled = self.controller.disabled = self.start_pose.disabled = self.start_visible.disabled = True
++        self.split.disabled = self.controller.disabled = self.direction.disabled = self.start_pose.disabled = self.start_visible.disabled = True
+         self.started = time.monotonic()
+         self._log_run = ("drive" if drive else "preview", uuid.uuid4().hex)
+         self._sync_log()
+@@ -466,7 +473,7 @@ class RoadPanel:
+             self.pulse.stop()
+             self.image.value = b""
+             self.preview_button.disabled = self.drive_button.disabled = False
+-            self.split.disabled = self.controller.disabled = self.start_pose.disabled = self.start_visible.disabled = False
++            self.split.disabled = self.controller.disabled = self.direction.disabled = self.start_pose.disabled = self.start_visible.disabled = False
+             self.clip_toggle.disabled = False
+ 
+     def _start_motors(self, token):
+@@ -514,11 +521,18 @@ class RoadPanel:
+                 return
+             stage = "camera_init"
+             cam = Camera()
++            control = None
++            if drive:
++                stage = "controller_init"
++                if self.controller.value == "centered":
++                    prof = measured_profile(self.engine.parent / "centered_calibration.json", self.model_reference)
++                    control = FieldController("centered", {"camera":prof["camera"],"drive":prof["drive"]})
++                else:
++                    control = FieldController(self.controller.value)
+             stage = "motor_start" if drive else "preview"
+             if drive and not self._start_motors(token):
+                 return
+             preview_end = time.monotonic() + 10
+-            control = FieldController(self.controller.value) if drive else None
+             policy = control.policy if drive else None
+             decision_frame = None
+             last_ui = 0.0
+@@ -570,13 +584,16 @@ class RoadPanel:
+                             tag = " {}".format(count) if recording else ""
+                             data = "{:.9f} {:.6f} {:.6f}{}\n".format(captured, left, right, tag).encode("ascii")
+                             os.write(self.child.stdin.fileno(), data)
++                            if control.centered:
++                                control.policy.record_applied((round(left,6),round(right,6)))
+                             if recording:
+                                 sent = time.monotonic()
+                 if recording:
+                     decision = None
+                     if command is not None:
+-                        decision = dict(policy.choice, candidate_index=int(policy.choice["candidate_index"]),
+-                                        source_frame=decision_frame, reused=before is policy.choice)
++                        decision = dict(policy.choice, source_frame=decision_frame, reused=before is policy.choice)
++                        if "candidate_index" in decision:
++                            decision["candidate_index"] = int(decision["candidate_index"])
+                     point_logits, road_logit = runner.visibility_logits
+                     row = dict(kind="frame", frame=count, mono_s=now, capture_mono_s=captured, camera_pts_ns=pts,
+                                pts_delta_ms=(pts - previous_pts) / 1e6 if previous_pts >= 0 else None,
+diff --git a/test_field.py b/test_field.py
+index b61fbe5..1f30935 100644
+--- a/test_field.py
++++ b/test_field.py
+@@ -226,6 +226,52 @@ class FieldTests(unittest.TestCase):
+             self.assertIsNone(pair)
+             self.assertEqual(ctrl.cause,"stale_capture")
+ 
++    def test_centered_calibration_motion_and_immediate_stop(self):
++        import road_control
++        cam=dict(width=224,height=224,fx=100.,fy=130.,cx=112.,cy=112.,distortion=[0.]*4,
++                 ground_z_m=0.,body_from_camera_opencv=[[0.,0.,1.,.20],[-1.,0.,0.,0.],
++                                                         [0.,-1.,0.,.09],[0.,0.,0.,1.]])
++        # Use the same tilted rotation as a mounted, downward-looking camera.
++        b=2**-.5
++        cam["body_from_camera_opencv"]=[[0.,-b,b,.20],[-1.,0.,0.,0.],[0.,-b,-b,.09],[0.,0.,0.,1.]]
++        profile=dict(source="measured",model_onnx_sha256="abc",camera=cam,drive=road_control.SIM_DRIVE)
++        with TemporaryDirectory() as tmp:
++            file=Path(tmp)/"cal.json"
++            file.write_text(json.dumps(profile))
++            with self.assertRaises(ValueError):
++                road_control.measured_profile(file,dict(onnx_sha256="other"))
++            road_control.measured_profile(file,dict(onnx_sha256="abc"))
++        ctl=FieldController("centered",profile)
++        points=POINTS.copy()
++        points[:,0]=112.
++        previous=0.
++        for i in range(60):
++            t=3+i/21.
++            cmd,_=ctl.step(points,np.ones(3),1.,.39,t,t-.032)
++            value=(cmd or (0.,0.))[0]
++            self.assertLessEqual(abs(value-previous),2./21.+1e-8)
++            self.assertLessEqual(value,.52)
++            previous=value
++        self.assertEqual(ctl.policy.choice["tracking_phase"],"history")
++        self.assertGreater(ctl.policy.choice["target_body_m"][0],0)
++        self.assertAlmostEqual(ctl.policy.choice["target_body_m"][1],0.,places=5)
++        cmd,_=ctl.step(points,np.array([.59,1.,1.]),1.,.39,t+.04,t+.02)
++        self.assertIsNone(cmd)
++        self.assertEqual(len(ctl.policy.trace),0)
++        self.assertEqual(ctl.policy.applied,(0.,0.))
++        cmd,_=ctl.step(points,np.ones(3),1.,.39,t+.08,t+.06)
++        self.assertIsNone(cmd)
++        self.assertEqual(ctl.cause,"reacquire")
++        self.assertIsNone(ctl.step(points,np.ones(3),1.,.39,t+1,t+.1)[0])
++
++    def test_elevated_center_marker_uses_its_own_plane(self):
++        plane=[[[0,0],[0,0]],[[100,0],[10,0]],[[0,100],[0,10]],[[100,100],[10,10]]]
++        mark=[[[u+13,v+10],xy] for (u,v),xy in plane]
++        data=dict(calibration_uv_cm=plane,marker_plane_calibration_uv_cm=mark,
++                  closed_centerline_uv=[[0,0],[100,0],[100,100],[0,100]],
++                  samples=[dict(frame=2,body_center_uv=[63,20])])
++        self.assertAlmostEqual(overhead_errors(data,1,3)[0],1.)
++
+     def test_device_files_parse_on_python36(self):
+         for name in ("road_clips","road_control","road_lab","road_log"):
+             ast.parse((HERE/(name+".py")).read_text(encoding="utf-8"),feature_version=(3,6))

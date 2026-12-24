@@ -1,0 +1,43 @@
+{
+  "version": "paired-simulation-adaptation-v2",
+  "baseline_run": "mobilenetv2_tools/runs/real_baseline_20261114_02",
+  "dataset": "virtual_track/datasets/baseline_adaptation_v2",
+  "splits": {
+    "train": {"groups": 128, "seed_start": 310000},
+    "val": {"groups": 32, "seed_start": 410000},
+    "test": {"groups": 32, "seed_start": 510000}
+  },
+  "variants": ["clear", "blocked", "side_object"],
+  "collision_label": "straight 0.30m swept body including simulator clearance; blocked=0 free=1",
+  "road_label": "visible outer-route intersection with image row 49 percent; quantized percent, same original XY convention",
+  "training": {
+    "seed": 20261115,
+    "epochs": 30,
+    "samples_per_epoch": 512,
+    "batch_size": 16,
+    "real_domain_fraction": 0.5,
+    "collision_lr": 0.0002,
+    "road_lr": 0.0001,
+    "max_real_collision_accuracy_drop": 0.05,
+    "min_synthetic_blocked_recall": 0.90,
+    "max_real_road_x_mae_multiplier": 1.25,
+    "selection": "equal-domain validation loss with real-validation regression guard; test excluded"
+  },
+  "evaluation": {
+    "seconds": 60,
+    "dt": 0.1,
+    "speed": 0.12,
+    "stall_seconds": 8,
+    "renderer": "eevee",
+    "cases": [
+      {"name": "known_false_stop", "scenario": "on_track", "seed": 20261114, "role": "development_regression"},
+      {"name": "clear_1", "scenario": "on_track", "seed": 720001, "role": "heldout"},
+      {"name": "clear_2", "scenario": "on_track", "seed": 720002, "role": "heldout"},
+      {"name": "clear_3", "scenario": "on_track", "seed": 720003, "role": "heldout"},
+      {"name": "obstacle_1", "scenario": "obstacle", "seed": 730001, "role": "heldout"},
+      {"name": "obstacle_2", "scenario": "obstacle", "seed": 730002, "role": "heldout"}
+    ],
+    "random_obstacles": [0, 0],
+    "notes": "Obstacle scenario still inserts one forward object. Same controller, threshold, camera and seeds for both models. Shared map is not a new-map generalization test."
+  }
+}

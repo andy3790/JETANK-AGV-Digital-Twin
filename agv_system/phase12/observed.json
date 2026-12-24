@@ -1,0 +1,182 @@
+{
+  "source": "observed",
+  "version": "ccw-17",
+  "segments": {
+    "start-orange": [
+      "route03",
+      "route04",
+      "route05",
+      "qt02",
+      "qt04"
+    ],
+    "orange-green": [
+      "route03",
+      "route04",
+      "route05",
+      "qt02",
+      "qt04"
+    ],
+    "purple-blue": [
+      "qt04"
+    ],
+    "blue-red": [
+      "route03",
+      "route04",
+      "route05"
+    ],
+    "red-outer": [
+      "route03"
+    ],
+    "outer-home": [
+      "route03"
+    ],
+    "green-inner": [
+      "qt02"
+    ],
+    "inner-purple": [
+      "route04"
+    ],
+    "red-home": [
+      "route04"
+    ],
+    "green-purple": [
+      "route05",
+      "qt04"
+    ]
+  },
+  "stops": {
+    "blue": "qt04",
+    "home": "route04",
+    "inner": "qt02"
+  },
+  "dropped": [
+    [
+      "route03",
+      "green"
+    ],
+    [
+      "route05",
+      "red"
+    ]
+  ],
+  "areas": {
+    "orange": {
+      "bounds": [
+        134,
+        20,
+        48,
+        42
+      ],
+      "stops": []
+    },
+    "green": {
+      "bounds": [
+        23,
+        67,
+        49,
+        40
+      ],
+      "stops": [
+        "inner"
+      ]
+    },
+    "purple": {
+      "bounds": [
+        22,
+        162,
+        50,
+        40
+      ],
+      "stops": []
+    },
+    "blue": {
+      "bounds": [
+        78,
+        208,
+        48,
+        40
+      ],
+      "stops": [
+        "blue"
+      ]
+    },
+    "red": {
+      "bounds": [
+        187,
+        207,
+        47,
+        40
+      ],
+      "stops": []
+    },
+    "home": {
+      "bounds": [
+        242,
+        113,
+        48,
+        41
+      ],
+      "stops": [
+        "home"
+      ]
+    }
+  },
+  "targets": {
+    "orange": {
+      "xy": [
+        158,
+        40
+      ],
+      "verified": false
+    },
+    "green": {
+      "xy": [
+        48,
+        87
+      ],
+      "verified": false
+    },
+    "inner": {
+      "xy": [
+        68,
+        134
+      ],
+      "verified": true
+    },
+    "purple": {
+      "xy": [
+        48,
+        182
+      ],
+      "verified": false
+    },
+    "blue": {
+      "xy": [
+        102,
+        228
+      ],
+      "verified": true
+    },
+    "red": {
+      "xy": [
+        210,
+        227
+      ],
+      "verified": false
+    },
+    "outer": {
+      "xy": [
+        288,
+        170
+      ],
+      "verified": false
+    },
+    "home": {
+      "xy": [
+        265,
+        133
+      ],
+      "verified": true
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# Reference for assembling the Python 3.6 edge bundle on a PC.
+# The stage tool expects the source tarball, not a wheel installed on the Nano.
+# Do not replace the JetPack TensorRT / CUDA / OpenCV / NumPy system packages.
+paho-mqtt==1.6.1
+# Backports for Python 3.6. Verify these imports inside the target container.
+dataclasses==0.8 ; python_version == "3.6"
+typing-extensions==4.1.1 ; python_version == "3.6"

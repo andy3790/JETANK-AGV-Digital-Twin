@@ -1,0 +1,21 @@
+{
+  "appearance_catalog": "road_environment_20261117.json",
+  "seed": 81293574,
+  "scenarios": ["straight_forward", "curve_forward", "recover_left", "recover_right", "curve_reverse", "lost"],
+  "failure_scenarios": ["failure_approach", "failure_turn", "failure_exit", "failure_recovery", "straight_forward", "lost"],
+  "cycle_training_scenarios": ["straight_forward", "straight_reverse", "curve_forward", "curve_reverse", "heading_left", "heading_right", "recover_left", "recover_right", "edge_forward", "edge_reverse", "lost"],
+  "profiles": [
+    {"name": "focus_reference", "split": "train", "groups": 9, "anchor_trajectory": "../../mobilenetv2_tools/runs/road_cycle_20261117/round2/benchmark/reference_after/episode_000_on_track/trajectory.jsonl"},
+    {"name": "focus_backlit", "split": "train", "groups": 9, "anchor_trajectory": "../../mobilenetv2_tools/runs/road_cycle_20261117/round2/benchmark/backlit_after/episode_000_reverse/trajectory.jsonl", "lighting": "mixed_backlight", "floor": "concrete", "mat_tint": [0.91, 0.94, 0.99], "mat_roughness": 0.58},
+    {"name": "focus_wood", "split": "train", "groups": 9, "anchor_trajectory": "../../mobilenetv2_tools/runs/road_cycle_20261117/round2/benchmark/wood_after/episode_000_reverse/trajectory.jsonl", "lighting": "cool_bright", "floor": "wood", "mat_tint": [0.94, 0.90, 0.85], "mat_roughness": 0.48},
+    {"name": "focus_cycle_wood", "split": "train", "groups": 20, "random_cycle": true, "lighting": "mixed_backlight", "floor": "wood", "mat_tint": [1, 1, 1], "mat_roughness": 0.7},
+    {"name": "focus_cycle_tile", "split": "train", "groups": 20, "random_cycle": true, "lighting": "cool_bright", "floor": "tile", "mat_tint": [1, 1, 1], "mat_roughness": 0.7},
+    {"name": "focus_cycle_wood_val", "split": "val", "groups": 6, "random_cycle": true, "lighting": "mixed_backlight", "floor": "wood", "mat_tint": [1, 1, 1], "mat_roughness": 0.7},
+    {"name": "focus_cycle_tile_val", "split": "val", "groups": 6, "random_cycle": true, "lighting": "cool_bright", "floor": "tile", "mat_tint": [1, 1, 1], "mat_roughness": 0.7},
+    {"name": "focus_cycle_wood_test", "split": "test", "groups": 6, "random_cycle": true, "lighting": "mixed_backlight", "floor": "wood", "mat_tint": [1, 1, 1], "mat_roughness": 0.7},
+    {"name": "focus_cycle_tile_test", "split": "test", "groups": 6, "random_cycle": true, "lighting": "cool_bright", "floor": "tile", "mat_tint": [1, 1, 1], "mat_roughness": 0.7},
+    {"name": "focus_reference_val", "split": "val", "groups": 3, "anchor_trajectory": "../../mobilenetv2_tools/runs/road_cycle_20261117/round2/benchmark/reference_after/episode_000_on_track/trajectory.jsonl"},
+    {"name": "focus_backlit_val", "split": "val", "groups": 3, "anchor_trajectory": "../../mobilenetv2_tools/runs/road_cycle_20261117/round2/benchmark/backlit_after/episode_000_reverse/trajectory.jsonl", "lighting": "mixed_backlight", "floor": "concrete", "mat_tint": [0.91, 0.94, 0.99], "mat_roughness": 0.58},
+    {"name": "focus_wood_val", "split": "val", "groups": 3, "anchor_trajectory": "../../mobilenetv2_tools/runs/road_cycle_20261117/round2/benchmark/wood_after/episode_000_reverse/trajectory.jsonl", "lighting": "cool_bright", "floor": "wood", "mat_tint": [0.94, 0.90, 0.85], "mat_roughness": 0.48}
+  ]
+}

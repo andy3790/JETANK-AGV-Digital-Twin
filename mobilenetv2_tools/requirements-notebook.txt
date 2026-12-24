@@ -1,0 +1,4 @@
+# Installed into .notebook_runtime by open_notebook.py; does not replace the ML environment.
+jupyterlab>=4.4,<5
+ipykernel>=6.30,<8
+nbclient>=0.10,<0.11
