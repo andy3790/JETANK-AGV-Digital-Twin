@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Persistent EEVEE sensor for the original mat and paired photometric trials (Blender 5.3)."""
 import math
 import random

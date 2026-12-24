@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Blender-only, paired scene collection for the original image-space models."""
 import argparse
 import copy

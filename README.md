@@ -41,4 +41,12 @@ python -I -B scripts/setup_pc.py
 | 설치와 구성 | [설정 예제](configs/) · [설치 목록](requirements/) · [실행 도구](scripts/) · [PC 통합 시험](START_HERE.md#5-pc-통합-시험과-ci) |
 | 근거와 출처 | [실험표](docs/results.md) · [역할별 기여와 자료 사용 범위](docs/credits.md) |
 
-원본 주행 영상, 실차 로그, 모델 파일, 장치 설정은 별도로 관리합니다. 개인 이름과 프로젝트 라이선스는 확정 전입니다.
+원본 주행 영상, 실차 로그, 모델 파일, 장치 설정은 별도로 관리합니다.
+
+## 저작권 및 사용 범위
+
+이 프로젝트는 교육과 포트폴리오를 위해 만든 작업입니다. **저장소 전체에 적용하는 기본 라이선스는 없습니다.** 저작권은 각 권리자에게 있습니다.
+
+- [Blender 연동 파일 37개](docs/blender-licensing.md)는 [GNU GPL 제3판 또는 그 이후 판](LICENSES/GPL-3.0-or-later.txt)으로 제공합니다. 해당 파일은 GPL 조건에 따라 수정하고 재배포할 수 있습니다.
+- 별도 허가가 없는 코드와 문서의 복제·수정·재배포·상업적 이용은 관련 법령과 [GitHub 이용약관](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)이 허용하는 범위를 넘어설 경우 해당 권리자의 사전 허가가 필요합니다.
+- 외부 라이브러리, 모델, 데이터에는 각 권리자의 조건이 적용됩니다. [기여 및 자료별 제공 범위](docs/credits.md)를 확인하세요.

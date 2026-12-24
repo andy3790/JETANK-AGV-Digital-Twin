@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Blender operator tests with synthetic events, not physical OS-held keys."""
 import json
 import math

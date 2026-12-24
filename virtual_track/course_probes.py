@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Matched fixed-pose comparisons. These frames never advance the driving simulation."""
 from pathlib import Path
 import json

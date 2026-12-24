@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Run the uploaded Nano control path on Blender RGB. Scene coordinates are used only for setup and scoring."""
 import argparse
 import hashlib

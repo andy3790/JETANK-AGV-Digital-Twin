@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Blender-only entry point. Use the procedural materials, never pack local photos."""
 from pathlib import Path
 import sys

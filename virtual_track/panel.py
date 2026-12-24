@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Session-local Blender sidebar. No add-on installation or auto-run preference changes."""
 import datetime
 import json

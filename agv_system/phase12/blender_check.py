@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Run using the simulator's actual camera module from Blender, outside the AGV."""
 import argparse
 import csv

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Matched field-PWM closed loops. Only the diagnostic oracle receives route coordinates."""
 import argparse
 import hashlib

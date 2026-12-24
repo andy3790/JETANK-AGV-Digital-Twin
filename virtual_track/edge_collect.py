@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Render independent edge-visible, edge-hidden and corner-approach sessions on the original mat."""
 import argparse
 import json

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Register R4 starting poses and calibration for independent development oracle driving."""
 import argparse
 import json

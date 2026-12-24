@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Session-local GPU HUD and asynchronous snapshot jobs. No hardware robot access."""
 from collections import deque
 import atexit

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Replay training-session camera poses to export onboard RGB and PWM, with no world pose in the teaching file."""
 import argparse
 import json

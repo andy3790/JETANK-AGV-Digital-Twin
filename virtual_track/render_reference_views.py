@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Render matched camera views for a fair old/new/real comparison."""
 import argparse
 import json

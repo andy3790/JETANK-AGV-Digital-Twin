@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Generate independent original-mat RGB for image-only outer-branch steering and S-exit recovery."""
 import argparse
 import math

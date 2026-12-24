@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Place props and sample camera poses on the shared v6 road route in Blender."""
 import argparse
 import json

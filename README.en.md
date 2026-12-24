@@ -31,4 +31,12 @@ The map assumes a flat floor. It estimates planar position and heading, accumula
 
 An earlier field Qt panel sent two missions to the AGV. The vehicle turned in place and rejoined the track on one run, then accepted a destination change during the other. Each scenario was run once. An overhead camera provided an independent reference. The current Pi panel supports manual control, basic line following and route previews. Destination execution uses the separate field panel. Continuous manual control on the congested wireless link remains unverified. The collision head is for observation only.
 
-The [system guide](docs/system.md), [device environments](ENVIRONMENT.md), [model contracts](models/README.md) and [contribution and asset notes](docs/credits.md) are in Korean. The repository includes a synthetic sample generator. Field footage, credentials, trained weights and device-specific engines stay outside the repository. The team has not selected a project license.
+The [system guide](docs/system.md), [device environments](ENVIRONMENT.md), [model contracts](models/README.md) and [contribution and asset notes](docs/credits.md) are in Korean. The repository includes a synthetic sample generator. Field footage, credentials, trained weights and device-specific engines stay outside the repository.
+
+## Copyright and permissions
+
+This project was developed for education and portfolio use. **There is no repository-wide license.** Copyright remains with the respective rights holders.
+
+- The [37 Blender integration files](docs/blender-licensing.md) are available under the [GNU GPL, version 3 or later](LICENSES/GPL-3.0-or-later.txt). You may modify and redistribute them under its terms.
+- For code and documentation without a separate license, obtain permission from the relevant rights holders before copying, modifying, redistributing or using the work commercially beyond what applicable law and the [GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) allow.
+- Third-party libraries, models and datasets remain subject to their own terms. See the [contribution and asset notes](docs/credits.md).

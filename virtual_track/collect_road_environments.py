@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Capture visible v6 road targets under alternate surface and light presets."""
 import argparse
 import math

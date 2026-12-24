@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Render raw sensor bursts around failed development drives with new poses and seeds."""
 import argparse
 import json

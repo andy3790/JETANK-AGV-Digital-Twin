@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Blender-only, independent synthetic groups for continuing a v6 collision head."""
 import argparse
 import json

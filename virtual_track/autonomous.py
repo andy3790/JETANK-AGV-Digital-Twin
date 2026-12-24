@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Interactive learned driving on the existing Blender camera/preview session."""
 import copy
 from datetime import datetime

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Blender batch closed-loop evaluation. Run through launch.py evaluate."""
 import argparse
 import copy

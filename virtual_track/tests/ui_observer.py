@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Read-only QA observer for an explicitly launched Blender test window.
 
 Not loaded by Open Track.cmd. Writes bounded diagnostic images, not dataset frames.

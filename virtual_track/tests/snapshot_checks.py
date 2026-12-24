@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Blender integration: snapshot isolation, exact camera pipeline and label geometry.
 
 blender -b --factory-startup --python tests/snapshot_checks.py -- NEW_OUTPUT

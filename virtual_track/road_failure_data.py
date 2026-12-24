@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Measure recorded road errors and render new v6 views near difficult poses."""
 import argparse
 from collections import Counter

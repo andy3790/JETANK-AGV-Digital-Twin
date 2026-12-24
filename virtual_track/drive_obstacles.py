@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Scenario setup only. No waypoint, mask or obstacle enters the driving policy."""
 import math
 import random

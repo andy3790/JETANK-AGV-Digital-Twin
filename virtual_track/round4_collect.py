@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Generate session-disjoint Blender camera pairs and preserve geometric evidence."""
 import argparse
 import json

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Cross-check the persistent calibrated RGB sensor against native EEVEE disk renders."""
 import argparse
 import json

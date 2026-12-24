@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Run in a disposable visible Blender: API-driven live GPU integration checks."""
 import json
 import sys

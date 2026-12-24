@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Explicit UI/GPU QA runner. Not loaded by Open Track.cmd.
 
 Launch a disposable visible Blender with --gpu-backend opengl SCENE --python

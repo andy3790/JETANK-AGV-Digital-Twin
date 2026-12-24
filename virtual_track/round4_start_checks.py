@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Score each registered start using RGB/depth, and capture a same-pose optical extinction sequence."""
 import argparse
 import json

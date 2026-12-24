@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Run evaluate_model on static courses with an exact camera-pose RGB cache.
 
 Supply --rgb-archive PATH to the previous episode directory (not its parent).

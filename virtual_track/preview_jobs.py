@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Immutable scene snapshots and their background render worker.
 
 Run worker with Blender -b snapshot.blend --python preview_jobs.py -- job.json.

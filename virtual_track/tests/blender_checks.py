@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Independent projection, occlusion and sidebar checks; run inside Blender."""
 import sys
 import math

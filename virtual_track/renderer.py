@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Blender scene, matched lens projection, occlusion-aware labels and PNG output."""
 from __future__ import annotations
 

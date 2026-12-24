@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Per-process Cycles selection for factory-startup batch jobs only."""
 import json
 
